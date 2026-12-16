@@ -715,7 +715,7 @@ li { font-size: 10.5px; line-height: 1.45; color: #334155; margin-bottom: 2px; }
 window.addEventListener('load',function(){setTimeout(function(){var m=[],d=document,g=function(i){return d.getElementById(i)};
 if(!window.BT)m.push('naye templates (add-on 1)');
 if(typeof BIODATA_TEMPLATES==='undefined'||BIODATA_TEMPLATES.length<93)m.push('48 naye biodata');
-if(!g('ai-card'))m.push('AI + Settings');if(!g('dty-card'))m.push('Deity Images');if(!g('trend-go'))m.push('AI Trending + Section AI');if(!g('ps-on'))m.push('Photo size + Add section');if(!d.querySelector('.ai-tpl-blk'))m.push('AI template block');if(!g('cm-reset'))m.push('Custom margin');if(!d.querySelector('.mob-only'))m.push('Mobile + Auto date');
+if(!g('ai-card'))m.push('AI + Settings');if(!g('dty-card'))m.push('Deity Images');if(!g('trend-go'))m.push('AI Trending + Section AI');if(!g('ps-on'))m.push('Photo size + Add section');if(!d.querySelector('.ai-tpl-blk'))m.push('AI template block');if(!g('tt-save'))m.push('Save/Export templates + model list');if(!g('cm-reset'))m.push('Custom margin');if(!d.querySelector('.mob-only'))m.push('Mobile + Auto date');
 if(!m.length&&!errs.length)return;var b=d.createElement('div');
 b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#b91c1c;color:#fff;padding:10px 14px;font:13px/1.4 sans-serif';
 b.innerHTML='\u26a0\ufe0f <b>File poori load nahi hui.</b> '+(m.length?'Missing: '+m.join(', ')+'. ':'')+(errs.length?'JS error: '+errs[0]+'. ':'')+'Poori file (aakhir me &lt;/html&gt; tak) dobara upload/copy karo. <span style="float:right;cursor:pointer" onclick="this.parentNode.remove()">\u2715</span>';
@@ -2356,7 +2356,7 @@ const A=id=>document.getElementById(id),E=escapeHtml,BT=window.BT,fs=A('form-scr
 
 /* ===== ONLINE IMAGE ART (Wikimedia Commons, free, auto-select) ===== */
 const ARTS=[['Kalash','Om symbol','Ganesha'],['Diya','Swastika','Lakshmi'],['Diya','Lotus','Om symbol'],['Crescent and star','Bismillah calligraphy','Mosque'],['Khanda','Ik Onkar','Golden Temple'],['Rose flower','Wedding rings','Flower border'],[],['Flower','Rangoli','Flower'],['Lotus','Lotus','Lotus flower'],[],['Peacock feather','Diya','Peacock'],['Kalash','Swastika','Lakshmi'],['Mandala','Om symbol','Mandala'],['Dove','Christian cross','Dove'],['Diya','Swastika','Ganesha'],[],[],['Diya','Om symbol','Durga'],['Diya','Swastika','Radha Krishna'],['Diya','Om symbol','Shiva']];
-const KW={};ARTS.forEach((a,i)=>KW[126+i]=a);
+const KW={};ARTS.forEach((a,i)=>KW[126+i]=a);window.KW=KW;
 const PRE=['Ganesha','Lakshmi','Saraswati','Durga','Shiva','Krishna','Radha Krishna','Hanuman','Ram Sita','Diya','Kalash','Om symbol','Swastika','Lotus','Rangoli','Peacock','Mandala','Ik Onkar','Khanda','Crescent and star','Bismillah calligraphy','Christian cross','Dove','Rose flower','Wedding rings','Flower border'];
 const AC=LS('arpana_art_cache',{}),REQ={},pend={};let tm;
 const sched=()=>{clearTimeout(tm);tm=setTimeout(()=>updateAll(),250)};
@@ -2431,7 +2431,7 @@ ov.addEventListener('click',e=>{const t=e.target,d=t.dataset;
  else if(d.use){M.act=d.use;saveM();sel()}
  else if(t.id==='ms-new')fill(null);
  else if(t.id==='ms-save'){const m=rd();if(!m.key){A('ms-msg').textContent='⚠️ API key daalo.';return}const i=M.list.findIndex(x=>x.id===m.id);i>=0?M.list[i]=m:M.list.push(m);if(i<0||!M.act)M.act=m.id;saveM();ed=m.id;listM();A('ms-msg').textContent='✅ Save ho gaya. Test dabake check kar lo.'}
- else if(t.id==='ms-test'){A('ms-msg').textContent='⏳ Test ho raha hai...';callAI('Reply with the single word OK',rd()).then(r=>A('ms-msg').textContent='✅ Chal raha hai: '+String(r).slice(0,40)).catch(x=>A('ms-msg').textContent='❌ '+x.message)}});
+ else if(t.id==='ms-test'){A('ms-msg').textContent='⏳ Test ho raha hai...';callAI('Reply with the single word OK',rd()).then(r=>A('ms-msg').textContent='✅ Chal raha hai: '+String(r).slice(0,40)).catch(x=>A('ms-msg').textContent='❌ '+window.aiHint(x.message,rd()))}});
 A('ms-preset').onchange=e=>{if(e.target.value)A('ms-base').value=PS[e.target.value]};A('ms-type').onchange=typ;
 const openSet=()=>{fill(null);listM();ov.style.display='flex'};
 $('btn-rst').insertAdjacentHTML('beforebegin','<button class="btn-light" id="btn-ai-gear">⚙️ AI</button>');A('btn-ai-gear').onclick=openSet;
@@ -2505,7 +2505,7 @@ async function run(kind){
   else{const ch=kind==='same'?'keep':A('ai-tpl').value,j=parse(await callAI(mkPrompt(txt,ch,A('ai-sample').checked,kind==='same'),m));apply(j,ch);renderForms();updateAll();centerActiveCard();
    stt.innerHTML='✅ Ho gaya! Template: <b>'+E(cur().name)+'</b>'+(ch==='auto'&&j.template_reason?' — '+E(j.template_reason):'');}
   A('ai-after').style.display='flex';fs.scrollTop=0;
- }catch(e){stt.textContent='❌ '+(e.message||e)}
+ }catch(e){stt.textContent='❌ '+window.aiHint(e.message||e)}
  bs.forEach(b=>b.disabled=false);
 }
 A('ai-go').onclick=()=>run('new');A('ai-same').onclick=()=>run('same');A('ai-newt').onclick=()=>run('newt');
@@ -2838,6 +2838,121 @@ function blk(cls,toPrev){
 A('form-scroll').appendChild(blk('',true));
 document.querySelector('.preview-panel-fixed').appendChild(blk('in-prev',false));
 autoFitPaper();
+})();
+</script>
+<script id="arpana-v9-js">
+(function(){
+const A=id=>document.getElementById(id),E=escapeHtml,BT=window.BT,KW=window.KW,LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},SV=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+/* ===== saaf error hints ===== */
+window.aiHint=(msg,m)=>{msg=String(msg);m=m||(()=>{const d=LS('arpana_ai_models',{list:[]});return d.list.find(x=>x.id===d.act)})()||{};let h='';
+ if(/Failed to fetch|NetworkError|Load failed/i.test(msg))h=/localhost|127\.0\.0\.1/.test(m.base||'')?' → localhost phone / website par nahi chalta. Quick Preset me OpenRouter (ya apna provider) chuno.':' → Internet, API key aur Base URL check karo (OpenRouter: https://openrouter.ai/api/v1).';
+ else if(/401|invalid.*key|no auth|unauthor/i.test(msg))h=' → API key galat ya expire lagti hai.';
+ else if(/402|credit|quota|insufficient/i.test(msg))h=' → credits/quota khatam. List se FREE model chuno.';
+ else if(/429|rate/i.test(msg))h=' → limit lag gayi. Thodi der baad try karo ya dusra model chuno.';
+ else if(/no endpoints|valid model|not found|404/i.test(msg))h=' → ye model abhi available nahi. List se dusra (FREE) model chuno.';
+ return msg+h};
+/* ===== MODEL PICKER (key daalte hi list, FREE par FREE likha) ===== */
+const pk=document.createElement('div');pk.className='f-group f-full';pk.style.gap='6px';
+pk.innerHTML=`<button class="btn-pri" id="ms-load">🔄 Models ki list load karo</button><label style="text-transform:none;display:flex;gap:6px;align-items:center;font-size:12px;color:#0f172a;cursor:pointer"><input type="checkbox" id="ms-free" style="width:auto"> Sirf 🆓 FREE models dikhao</label><input id="ms-filter" placeholder="Model search (deepseek, llama, gemini...)"><div id="ms-ml" style="max-height:240px;overflow:auto;border:1px solid #e2e8f0;border-radius:6px"></div><small id="ms-cnt" style="color:#64748b"></small>`;
+A('ms-model').closest('.f-group').after(pk);
+let ML=[];
+const price=p=>p&&+p.prompt>=0&&p.prompt!=null?'$'+(+p.prompt*1e6).toFixed(2)+' / $'+(+p.completion*1e6).toFixed(2)+' per 1M':'';
+function draw(){const q=A('ms-filter').value.toLowerCase(),fo=A('ms-free').checked,cur=A('ms-model').value,r=ML.filter(x=>(!fo||x.free)&&(x.id+' '+x.name).toLowerCase().includes(q));
+ A('ms-cnt').textContent=ML.length?`${ML.length} models • ${ML.filter(x=>x.free).length} FREE`+(r.length>150?' • pehle 150 dikh rahe, search karo':''):'';
+ A('ms-ml').innerHTML=r.slice(0,150).map(x=>`<div data-mid="${E(x.id)}" style="padding:8px 10px;border-bottom:1px solid #f1f5f9;cursor:pointer;${x.id===cur?'background:#dbeafe':''}"><b style="font-size:13px">${E(x.name||x.id)}</b> ${x.free?'<span style="background:#16a34a;color:#fff;border-radius:4px;padding:1px 6px;font-size:10px;font-weight:800">FREE</span>':''}<br><small style="color:#64748b">${E(x.id)}${x.ctx?' • '+Math.round(x.ctx/1000)+'k ctx':''}${!x.free&&x.price?' • '+x.price:''}</small></div>`).join('')||'<small style="padding:8px;display:block">Koi model nahi mila.</small>'}
+async function load(){
+ const t=A('ms-type').value,key=A('ms-key').value.trim(),base=(A('ms-base').value.trim()||'https://api.openai.com/v1').replace(/\/+$/,''),b=A('ms-load');b.disabled=true;A('ms-cnt').textContent='⏳ list aa rahi hai...';
+ try{let u,h={};
+  if(t==='gemini')u='https://generativelanguage.googleapis.com/v1beta/models?pageSize=100&key='+encodeURIComponent(key);
+  else if(t==='anthropic'){u='https://api.anthropic.com/v1/models?limit=100';h={'x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}}
+  else{u=base+'/models';if(key)h={Authorization:'Bearer '+key}}
+  const r=await fetch(u,{headers:h}),d=await r.json();if(!r.ok)throw new Error((d.error&&(d.error.message||d.error))||'HTTP '+r.status);
+  if(t==='gemini')ML=(d.models||[]).filter(x=>(x.supportedGenerationMethods||[]).includes('generateContent')).map(x=>({id:x.name.replace('models/',''),name:x.displayName,ctx:x.inputTokenLimit}));
+  else if(t==='anthropic')ML=(d.data||[]).map(x=>({id:x.id,name:x.display_name}));
+  else ML=(d.data||[]).map(x=>{const p=x.pricing;return{id:x.id,name:x.name||x.id,ctx:x.context_length,free:(!!p&&+p.prompt===0&&+p.completion===0)||/:free$/.test(x.id),price:price(p)}});
+  ML.sort((a,b)=>(b.free?1:0)-(a.free?1:0)||String(a.name||a.id).localeCompare(String(b.name||b.id)));draw();
+ }catch(e){ML=[];draw();A('ms-cnt').textContent='❌ '+window.aiHint(e.message,{base})}
+ b.disabled=false}
+A('ms-load').onclick=load;A('ms-free').onchange=draw;A('ms-filter').oninput=draw;
+A('ms-ml').addEventListener('click',e=>{const r=e.target.closest('[data-mid]');if(!r)return;A('ms-model').value=r.dataset.mid;const n=A('ms-name');if(!n.value.trim()||n.value==='Model')n.value=r.querySelector('b').textContent.slice(0,40);draw();A('ms-msg').textContent='✅ Model chuna: '+r.dataset.mid+' — ab 💾 Save dabao.'});
+const det=k=>/^sk-or-/.test(k)?['openai','https://openrouter.ai/api/v1','OpenRouter']:/^AIza/.test(k)?['gemini','','Gemini']:/^sk-ant-/.test(k)?['anthropic','','Claude']:/^gsk_/.test(k)?['openai','https://api.groq.com/openai/v1','Groq']:/^sk-/.test(k)?['openai','https://api.openai.com/v1','OpenAI']:null;
+let kt;A('ms-key').addEventListener('input',()=>{clearTimeout(kt);kt=setTimeout(()=>{const d=det(A('ms-key').value.trim());if(!d)return;A('ms-type').value=d[0];A('ms-type').dispatchEvent(new Event('change'));
+ if(d[0]==='openai'){A('ms-base').value=d[1];A('ms-preset').value=d[2]}const n=A('ms-name');if(!n.value.trim()||n.value==='Model')n.value=d[2];A('ms-msg').textContent='🔎 '+d[2]+' key pehchani gayi, models la raha hoon...';load()},500)});
+A('ms-preset').addEventListener('change',()=>setTimeout(()=>{if(/openrouter/.test(A('ms-base').value))load()},60));
+/* ===== TEMPLATE SAVE / EXPORT / IMPORT / COMMUNITY ===== */
+const nid=(L,b)=>Math.max(b-1,...L.map(t=>t.id).filter(x=>x>=b))+1;
+function reg(e,cat){const bio=e.m==='b',L=bio?BIODATA_TEMPLATES:RESUME_TEMPLATES,id=nid(L,bio?400:500),meta=cat==='saved'?'⭐ Saved':'🌍 Community';
+ if(bio){BT[id]=e.T;if(!e.T.g)KW[id]=e.art||[];L.push({id,name:e.T.name,cat,meta,cls:'',uid:e.uid})}
+ else L.push({id,name:e.name,cat,meta,engine:e.engine,accent:e.accent,v:e.v,uid:e.uid});return id}
+LS('arpana_saved_tpls',[]).forEach(e=>reg(e,'saved'));
+const refresh=()=>{try{arpAI.fill()}catch(x){}renderCategoryFilters();updateAll();centerActiveCard()};
+function saveCur(){
+ const bio=appMode==='biodata',L=bio?BIODATA_TEMPLATES:RESUME_TEMPLATES,c=L.find(t=>t.id===st.tpl);if(!c)return;
+ if(bio&&st.tpl<126){alert('Ye purana built-in template hai. Designer me badal kar save karne ke liye 126 ya usse upar wala (★ / AI) template chuno.');return}
+ const name=prompt('Template ka naam:',c.name.replace(/^★\s*/,'')+' (mera)');if(!name)return;
+ let e;
+ if(bio){const T=JSON.parse(JSON.stringify(st.bio||BT[st.tpl]));T.name=name.slice(0,40);delete T.bImg;if(T.img)T.img=T.img.map(u=>/^data:/.test(u||'')?'':u);e={m:'b',T,art:(T.art||KW[st.tpl]||[]).slice()}}
+ else e={m:'r',name:name.slice(0,40),engine:c.engine,accent:c.accent||'#2563eb',v:c.v||''};
+ e.uid='u'+Date.now();const a=LS('arpana_saved_tpls',[]);a.push(e);SV('arpana_saved_tpls',a);
+ const id=reg(e,'saved');st.tpl=id;currentCatFilter='saved';refresh();flash('✅ "'+name+'" save ho gaya (⭐ Saved me hai).')}
+function flash(t){A('tt-st').textContent=t}
+const row=document.createElement('div');
+row.innerHTML=`<div id="tpl-tools" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:6px"><button class="btn-pri" id="tt-save">⭐ Is Template ko Save Karo</button><button class="btn-light" id="tt-exp">📤 Export</button><button class="btn-light" id="tt-imp">📥 Import</button><button class="btn-danger" id="tt-del">🗑 Saved hatao</button><input type="file" id="tt-file" accept=".json,application/json" hidden></div><div id="tt-st" style="font-size:12px;margin-bottom:8px;min-height:14px"></div>`;
+A('trend-st').after(...row.children);
+A('tt-save').onclick=saveCur;
+A('tt-exp').onclick=()=>{const a=LS('arpana_saved_tpls',[]);if(!a.length){flash('⚠️ Pehle koi template ⭐ Save karo.');return}
+ const o=a.map(e=>{const c=Object.assign({},e);delete c.uid;return c}),b=new Blob([JSON.stringify({app:'arpana',templates:o},null,1)],{type:'application/json'}),l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='arpana-templates.json';l.click();URL.revokeObjectURL(l.href);flash('📤 '+o.length+' template export ho gaye (arpana-templates.json).')};
+A('tt-imp').onclick=()=>A('tt-file').click();
+A('tt-file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result),arr=Array.isArray(j)?j:j.templates;if(!Array.isArray(arr))throw 0;const a=LS('arpana_saved_tpls',[]);let n=0,id=0;
+  arr.forEach(x=>{if(!x||(x.m==='b'&&!x.T)||(x.m==='r'&&!x.engine)||(x.m!=='b'&&x.m!=='r'))return;x.uid='u'+Date.now()+n;a.push(x);if((x.m==='b')===(appMode==='biodata'))id=reg(x,'saved');else reg(x,'saved');n++});SV('arpana_saved_tpls',a);
+  if(id){st.tpl=id;currentCatFilter='saved'}refresh();flash('📥 '+n+' template import ho gaye (⭐ Saved me).')}catch(x){flash('❌ Ye sahi template file nahi hai.')}};r.readAsText(f);e.target.value=''};
+A('tt-del').onclick=()=>{const L=appMode==='biodata'?BIODATA_TEMPLATES:RESUME_TEMPLATES,i=L.findIndex(t=>t.id===st.tpl);if(i<0||L[i].cat!=='saved'){flash('⚠️ Sirf ⭐ Saved template hataya ja sakta hai. Pehle use chuno.');return}
+ if(!confirm('"'+L[i].name+'" hata dun?'))return;const u=L[i].uid;SV('arpana_saved_tpls',LS('arpana_saved_tpls',[]).filter(e=>e.uid!==u));L.splice(i,1);st.tpl=L[0].id;refresh();flash('🗑 Hata diya.')};
+document.querySelectorAll('.ai-tpl-blk [data-n="3"]').forEach(b=>b.insertAdjacentHTML('afterend','<button class="btn-light" data-sv="1" style="flex:1;white-space:normal">⭐ Save</button>'));
+document.addEventListener('click',e=>{if(e.target.dataset&&e.target.dataset.sv)saveCur()});
+const _rc=renderCategoryFilters;
+renderCategoryFilters=function(){_rc();const L=appMode==='biodata'?BIODATA_TEMPLATES:RESUME_TEMPLATES,n=c=>L.filter(t=>t.cat===c).length,p=(c,l)=>`<div class="cat-pill ${currentCatFilter===c?'active':''}" data-cat="${c}">${l} (${n(c)})</div>`;
+ A('category-filter-bar').insertAdjacentHTML('beforeend',p('saved','⭐ Saved')+(n('community')?p('community','🌍 Community'):''))};
+/* website par arpana-templates.json rakhoge to sab users ko wo templates dikhenge */
+fetch('arpana-templates.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{const arr=j&&(Array.isArray(j)?j:j.templates);if(!Array.isArray(arr)||!arr.length)return;arr.forEach(e=>{if(e&&(e.m==='b'&&e.T||e.m==='r'&&e.engine))reg(e,'community')});refresh()}).catch(()=>{});
+renderCategoryFilters();
+})();
+</script>
+<style id="arpana-v10-css">
+.card{border-radius:12px;box-shadow:0 1px 3px rgba(15,23,42,.06)}
+.card[data-drag-key] .card-head{background:linear-gradient(#fff,#f8fafc);padding:10px 12px;gap:8px;flex-wrap:wrap}
+.card[data-drag-key] .card-head > div{display:flex;gap:6px;margin-left:auto}
+.card[data-drag-key] .card-head > div button{padding:6px 9px!important;min-height:34px;border-radius:8px;font-size:14px}
+.card[data-drag-key] .card-head input.title-edit{min-width:120px;border-bottom:1px dashed #cbd5e1}
+.section-format-bar{display:none;padding:10px 12px;gap:10px;background:#f8fafc;border-bottom:1px solid #e2e8f0}
+.card.fmt-open .section-format-bar{display:flex}
+.card.fmt-open [data-sty]{background:#2563eb!important;color:#fff!important}
+@media(max-width:860px){
+ .card[data-drag-key] .drag-handle{display:none}
+ .card[data-drag-key] .card-head{padding:12px}
+ .card[data-drag-key] .card-head input.title-edit{flex:1 1 100%;font-size:17px!important;padding:4px 2px!important;min-height:0;border-radius:0}
+ .card[data-drag-key] .card-head > div{flex:1 1 100%;margin-left:0}
+ .card[data-drag-key] .card-head > div button{flex:1;min-height:42px;padding:0!important;font-size:15px}
+ .card[data-drag-key] .card-head > div button[data-lb]::after{content:attr(data-lb);font-size:11px;font-weight:700;margin-left:4px}
+ .section-format-bar .fmt-item{flex:1 1 40%}
+ .section-format-bar .fmt-item:first-child,.section-format-bar .fmt-item:last-child{flex:1 1 100%}
+ .section-format-bar .fmt-item select{flex:1;min-height:40px;font-size:15px!important;padding:6px 8px!important}
+ .section-format-bar .fmt-item:last-child{gap:8px}
+ .fmt-btn{flex:1;height:40px!important;width:auto!important;font-size:15px}
+ .fmt-item input[type=color]{width:48px!important;height:38px!important}
+}
+</style>
+<script id="arpana-v10-js">
+(function(){
+const OPEN=new Set(),_rd=renderDynamicSectionForms;
+renderDynamicSectionForms=function(){_rd();
+ document.querySelectorAll('.card[data-drag-key]').forEach(c=>{const k=c.dataset.dragKey,s=st.sections[k],w=c.querySelector('.card-head > div');if(!s||!w)return;
+  if(s.k==='header')w.querySelectorAll('[data-sai]').forEach(b=>b.remove());
+  w.querySelectorAll('[data-sai]').forEach(b=>b.dataset.lb='AI');w.querySelectorAll('[data-simg]').forEach(b=>b.dataset.lb='Photo');
+  const up=w.querySelector('[data-act=moveup]');if(up)up.insertAdjacentHTML('beforebegin',`<button class="btn-light" data-sty="${k}" data-lb="Style" title="Font / Color / Bold" style="font-weight:800">Aa</button>`);
+  if(OPEN.has(k))c.classList.add('fmt-open')})};
+document.getElementById('dynamic-sections-container').addEventListener('click',e=>{const b=e.target.closest('[data-sty]');if(!b)return;const c=b.closest('.card'),k=b.dataset.sty;c.classList.toggle('fmt-open');c.classList.contains('fmt-open')?OPEN.add(k):OPEN.delete(k)});
+renderForms();
 })();
 </script>
 </body>
