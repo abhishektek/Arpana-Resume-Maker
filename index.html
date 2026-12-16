@@ -2225,4 +2225,620 @@ const col=(l,k)=>`<div class="f-group"><label>${l}</label><input type="color" da
 dz.innerHTML=`<div class="card-head">🎨 Border & Theme Designer</div><div class="card-body">
 <div class="f-group"><label>Border Style</label><select data-b="bStyle"><option value="squares">Squares (image jaisa)</option><option value="solid">Solid</option><option value="double">Double</option><option value="dashed">Dashed</option><option value="dotted">Dotted</option><option value="ridge">Ridge</option><option value="groove">Groove</option><option value="none">No Border</option></select></div>
 <div class="f-group"><label>Border Width (px)</label><input type="number" min="0" max="30" data-b="bWidth"></div>
-${col('Border Color','bColor')}${col('Page Background','bBg
+${col('Border Color','bColor')}${col('Page Background','bBg')}${col('Banner Color','bBanner')}${col('Banner Text','bBannerFg')}${col('Heading Color','bHead')}${col('Text Color','bText')}
+<div class="f-group"><label>Heading Style</label><select data-b="bHeadStyle"><option value="ital">Underlined Italic</option><option value="band">Color Band</option><option value="plain">Line Below</option></select></div>
+<div class="f-group"><label>Watermark (emoji / blank)</label><input data-b="bWater" placeholder="🕉️"></div>
+<div class="f-group f-full"><label>Header Icons (emoji, space se alag)</label><input data-b="bIcons" placeholder="🪔 🕉️ 🪷 🕉️ 🪔"></div>
+<div class="f-group f-full"><label>Header Image (Ganesha / apni image)</label><input type="file" id="bio-hdr-img" accept="image/*"><button class="btn-light" id="bio-hdr-clear" style="margin-top:4px">Remove Image</button></div></div>`;
+fs.insertBefore(dz,fs.firstChild);
+function ensureBio(){
+ if(appMode!=='biodata'||st.tpl<126)return;
+ if(st._bioTpl!==st.tpl||!st.bio){st.bio=Object.assign({},BT[st.tpl]);st._bioTpl=st.tpl;}
+}
+dz.addEventListener('input',e=>{const k=e.target.dataset.b;if(!k)return;ensureBio();st.bio[k]=e.target.value;e.stopPropagation();updateAll();});
+$('bio-hdr-img').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{ensureBio();st.bio.bImg=r.result;updateAll();};r.readAsDataURL(f);});
+$('bio-hdr-clear').onclick=()=>{ensureBio();if(st.bio)st.bio.bImg='';updateAll();};
+function syncDz(){
+ dz.style.display=(appMode==='biodata'&&st.tpl>=126&&st.bio)?'block':'none';
+ if(!st.bio||dz.contains(document.activeElement))return;
+ dz.querySelectorAll('[data-b]').forEach(el=>{el.value=st.bio[el.dataset.b]==null?'':st.bio[el.dataset.b];});
+}
+const _upd=updateAll;
+updateAll=function(){ensureBio();_upd();syncDz();};
+
+/* ---------- counts / labels ---------- */
+const _rcf=renderCategoryFilters;
+renderCategoryFilters=function(){_rcf();const b=$('category-filter-bar');b.innerHTML=b.innerHTML.replace('(40)','(50)').replace('(25)','(45)');};
+const _sm=switchMode;
+switchMode=function(m){_sm(m);$('carousel-main-title').textContent=m==='resume'?'50 Resume Formats':'45 Biodata Formats (20 naye editable)';};
+document.querySelector('#btn-mode-resume .mode-badge').textContent='50';
+document.querySelector('#btn-mode-biodata .mode-badge').textContent='45';
+$('carousel-main-title').textContent='50 Resume Formats';
+renderCategoryFilters();updateAll();
+})();
+</script>
+
+
+
+<style id="arpana-v4-css">
+.fl-ref .biodata-colon::after{content:'-'}
+.fl-lines .biodata-grid>div{border-bottom:1px dotted var(--bh);padding:2px 0}
+.acc.v-boxh h2{background:var(--acc);color:#fff!important;border:0!important;padding:3px 8px}
+.acc.v-leftbar h2{border-bottom:0!important;border-left:4px solid var(--acc);padding-left:7px}
+.acc.v-center h1,.acc.v-center .role-title,.acc.v-center .contact{text-align:center}
+.acc.v-center .head{flex-direction:column;align-items:center}
+.acc.v-serif{font-family:Georgia,serif}
+.acc.v-soft h2{background:color-mix(in srgb,var(--acc) 12%,#fff);padding:3px 8px;border:0!important;border-radius:4px}
+</style>
+<script id="arpana-v4-js">
+(function(){
+const BT=window.BT,E=escapeHtml,S=x=>`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">${x}</svg>`;
+/* ===== built-in colourful art (internet ki zarurat nahi) ===== */
+const MO={
+kalash:c=>S(`<ellipse cx="50" cy="26" rx="10" ry="12" fill="#8b5a2b"/><path d="M50 36C30 34 20 22 22 12 40 14 50 24 50 36ZM50 36C70 34 80 22 78 12 60 14 50 24 50 36Z" fill="#2e7d32"/><rect x="31" y="34" width="38" height="8" rx="3" fill="#d4a017"/><path d="M31 42Q16 68 36 94H64Q84 68 69 42Z" fill="${c}"/><path d="M50 52v28M36 66h28M36 52h14M50 80h14M64 66V52M36 80V66" stroke="#ffd54f" stroke-width="3.2" fill="none"/>`),
+omflower:c=>S([0,45,90,135].map(r=>`<ellipse cx="50" cy="50" rx="12" ry="46" fill="#fbc02d" stroke="#f57f17" stroke-width="1.2" transform="rotate(${r} 50 50)"/>`).join('')+`<circle cx="50" cy="50" r="26" fill="#fff8e1" stroke="#f57f17" stroke-width="2"/><text x="50" y="62" text-anchor="middle" font-size="34" font-weight="bold" fill="#c62828" font-family="serif">ॐ</text>`),
+diya:c=>S(`<path d="M50 8C36 30 38 48 50 52C62 48 64 30 50 8Z" fill="#ffb300"/><path d="M50 26C44 38 45 46 50 48C55 46 56 38 50 26Z" fill="#ef6c00"/><path d="M12 58Q50 100 88 58Z" fill="${c}"/><rect x="34" y="84" width="32" height="6" rx="3" fill="${c}"/>`),
+lotus:c=>S([-60,-30,0,30,60].map(r=>`<ellipse cx="50" cy="52" rx="11" ry="34" fill="${c}" fill-opacity=".75" stroke="#fff" stroke-width="1.5" transform="rotate(${r} 50 88)"/>`).join('')+`<path d="M8 92Q50 80 92 92Q50 100 8 92Z" fill="#2e7d32"/>`),
+swastik:c=>S(`<path d="M50 10v80M10 50h80M50 10h28M90 50v28M50 90H22M10 50V22" stroke="${c}" stroke-width="9" fill="none"/>`),
+crescent:c=>S(`<path d="M62 12a40 40 0 1 0 0 76a31 31 0 1 1 0-76z" fill="${c}"/><polygon points="74,36 78,47 90,47 80,54 84,66 74,59 64,66 68,54 58,47 70,47" fill="${c}"/>`),
+cross:c=>S(`<path d="M42 6h16v32h32v16H58v40H42V54H10V38h32z" fill="${c}"/>`)};
+const MOS=Object.keys(MO).concat('none');
+
+/* ===== 48 NEW BIODATA TEMPLATES (ids 146-193) ===== */
+const PAL=("Royal Blue|#1d3fbf|#c00000|#c00000|#1e3a5f|#ffffff;Maroon Gold|#b45309|#7f1d1d|#7f1d1d|#3b1d0f|#fffdf7;Saffron|#ea580c|#ea580c|#c2410c|#431407|#fffaf5;Emerald|#047857|#065f46|#047857|#064e3b|#f6fffb;Navy Gold|#1e3a8a|#1e3a8a|#b45309|#172554|#fbfcff;Rose|#db2777|#be185d|#be185d|#500724|#fff7fb;Violet|#7c3aed|#6d28d9|#6d28d9|#2e1065|#fbf9ff;Teal|#0d9488|#0f766e|#0f766e|#134e4a|#f5fffd;Crimson|#dc2626|#b91c1c|#b91c1c|#450a0a|#fffafa;Forest|#15803d|#166534|#166534|#052e16|#f7fff9;Peacock|#0e7490|#155e75|#0e7490|#083344|#f4fdff;Copper|#b45309|#92400e|#92400e|#451a03|#fffbf3;Plum|#86198f|#701a75|#86198f|#4a044e|#fef7ff;Sky|#0284c7|#0369a1|#0369a1|#082f49|#f5fbff;Olive|#4d7c0f|#3f6212|#4d7c0f|#1a2e05|#fbfff4;Charcoal|#374151|#1f2937|#b45309|#111827|#ffffff;Pink Gold|#be185d|#9d174d|#b45309|#500724|#fffafc;Indigo|#4338ca|#3730a3|#3730a3|#1e1b4b|#f9f9ff;Brown|#78350f|#78350f|#92400e|#292524|#fffcf7;Turquoise|#06b6d4|#0891b2|#0e7490|#083344|#f7feff;Red Gold|#b91c1c|#7f1d1d|#b45309|#450a0a|#fffbeb;Lime|#65a30d|#4d7c0f|#3f6212|#1a2e05|#fcfff5;Slate Blue|#475569|#334155|#1d4ed8|#0f172a|#ffffff;Orange Navy|#f97316|#1e3a8a|#c2410c|#172554|#fffaf3").split(';').map(r=>r.split('|'));
+const C1=[['kalash','omflower','Ganesha'],['diya','lotus','Lakshmi'],['kalash','diya','Durga'],['lotus','omflower','Shiva'],['diya','omflower','Radha Krishna'],['kalash','lotus','Saraswati'],['diya','swastik','Hanuman'],['kalash','swastik','Ram Sita']];
+const L1=['Ganesha','Lakshmi','Durga','Shiva','Radha Krishna','Saraswati','Hanuman','Ram Sita'];
+const C2=[['kalash','omflower','Ganesha'],['crescent','crescent','Mosque'],['cross','cross','Christian cross'],['lotus','diya','Lakshmi'],['none','none',''],['diya','swastik','Radha Krishna'],['lotus','lotus','Lotus flower'],['kalash','diya','Durga']];
+const L2=['Ganesha','Nikah','Cross','Lakshmi','Modern','Krishna','Lotus','Durga'];
+const BN=['box','ribbon','line','none'],BNL=['Box','Ribbon','Lines','Clean'],PH=['right','left','top'],SC=['plain','box','tint'],HS=['ital','band','plain'],BS=['double','solid','dashed','ridge','groove','dotted','squares'],BW={double:9,solid:5,dashed:6,ridge:8,groove:8,dotted:7,squares:10};
+for(let i=0;i<48;i++){
+ const g1=i<24,j=i-24,p=g1?PAL[i]:PAL[(j*5+3)%24],c=g1?C1[i%8]:C2[j%8],id=146+i;
+ const bS=g1?'squares':BS[j%7];
+ const T={g:1,bStyle:bS,bColor:p[1],bWidth:g1?[8,10,12][i%3]:BW[bS],bBanner:p[2],bBannerFg:'#ffffff',bHead:p[3],bText:p[4],bBg:p[5],bHeadStyle:g1?'ital':HS[(j*2+1)%3],
+  mS:c[0],mM:c[1],ck:c[2],banner:g1?'box':BN[j%4],ph:g1?'right':PH[(j+1)%3],sec:g1?'plain':SC[(j+2)%3],fl:g1?'ref':(j%2?'lines':'ref'),ff:(!g1&&j%3===1)?'Segoe UI,Arial,sans-serif':'Cambria,Georgia,serif',bWater:c[2]?'1':'',bIcons:''};
+ T.name=g1?`★ ${p[0]} ${L1[i%8]}`:`${p[0]} ${L2[j%8]} ${BNL[j%4]}`;
+ const cat=g1?(i%3?'religious':'marriage'):(j%8===1||j%8===2?'religious':j%8===4?'modern':j%2?'marriage':'official');
+ BT[id]=T;BIODATA_TEMPLATES.push({id,name:T.name,cat,meta:g1?'Reference style • Kalash/Om header • Red bar • Square border':`${BNL[j%4]} banner • ${bS} border • ${T.ph} photo`,cls:''});
+}
+function bio2(id){
+ const T=(id===st.tpl&&st.bio)?st.bio:BT[id],W=+T.bWidth||0,act=T===st.bio,col=T.bHead;
+ let bd='border:none;';
+ if(W>0&&T.bStyle!=='none'){
+  if(T.bStyle==='squares'){const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30">${[1,11,21].flatMap(x=>[1,11,21].filter(y=>!(x==11&&y==11)).map(y=>`<rect x="${x}" y="${y}" width="8" height="8" fill="none" stroke="${T.bColor}" stroke-width="1.6"/>`)).join('')}</svg>`;bd=`border:${W}px solid ${T.bColor};border-image:url('data:image/svg+xml,${encodeURIComponent(svg)}') 10 / ${W}px round;`}
+  else bd=`border:${W}px ${T.bStyle} ${T.bColor};`}
+ const kw=(act&&T.art&&T.art[2])||T.ck||'';if(kw&&window.artNeed)artNeed(kw);
+ const cu=(act&&T.img&&T.img[2])||(kw&&window.artPick?artPick(kw):'');
+ const mo=(n,h)=>MO[n]?`<span style="display:inline-block;width:${h}px;height:${h}px">${MO[n](col)}</span>`:`<span style="display:inline-block;width:${h}px"></span>`;
+ const any=T.mS!=='none'||T.mM!=='none'||kw;
+ const ctr=cu?`<img src="${cu}" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'" style="height:96px;max-width:150px;object-fit:contain">`:(any?mo(['crescent','cross'].includes(T.mM)?T.mM:'omflower',96):'');
+ const art=T.bImg?`<div style="text-align:center"><img src="${T.bImg}" style="max-height:90px;max-width:100%"></div>`:(any?`<div style="display:flex;justify-content:space-around;align-items:center;margin:2px 0 6px">${mo(T.mS,64)}${mo(T.mM,58)}${ctr}${mo(T.mM,58)}${mo(T.mS,64)}</div>`:'');
+ const wm=T.bWater&&cu?`<img src="${cu}" referrerpolicy="no-referrer" style="position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:440px;opacity:.07;pointer-events:none">`:'';
+ const bn={box:'background:var(--bb);color:var(--bf);border:1.5px solid #000;padding:6px 8px;',ribbon:'background:var(--bb);color:var(--bf);border-radius:999px;width:62%;padding:6px 8px;box-shadow:0 2px 0 var(--bh);',line:'color:var(--bb);border-top:2px solid var(--bb);border-bottom:2px solid var(--bb);padding:4px 8px;',none:'color:var(--bb);padding:2px 8px;'}[T.banner]||'';
+ const ttl=st.docTitle&&st.docTitle.trim()?`<div style="${bn}text-align:center;font-style:italic;font-weight:800;font-size:15px;letter-spacing:1px;margin:8px auto 12px">${E(st.docTitle)}</div>`:'';
+ const aus=st.auspicious&&st.auspicious.trim()?`<div class="auspicious-symbol" style="color:var(--bh)">${E(st.auspicious)}</div>`:'';
+ const ph=r=>{if(st.photoMode==='none')return '';const w=r?100:112,h=r?100:138,rd=r?'border-radius:50%;':'';return st.photo?`<img class="ph-x" src="${st.photo}" style="width:${w}px;height:${h}px;object-fit:cover;flex-shrink:0;${rd}${T.ph==='right'?'':'border:1.5px solid '+T.bColor+';'}">`:`<div class="photo-slot-box" style="width:${w}px;height:${h}px;${rd}"><span>AFFIX<br>PHOTO</span></div>`};
+ const sec=k=>{const s=st.sections[k],bx=T.sec==='box'?`border:1.5px solid ${col};border-radius:8px;padding:2px 12px 4px;margin:9px 0;`:T.sec==='tint'?`background:${col}14;border-radius:8px;padding:2px 12px 4px;margin:9px 0;`:'';return `<section style="${bx}"><div class="bio-h bio-h-${T.bHeadStyle}">${E(s.t)}</div>${renderSectionBody(k)}</section>`};
+ const keys=st.secOrder.filter(k=>st.sections[k]);let body;
+ if(T.ph==='top')body=`<div style="display:flex;justify-content:center;margin:4px 0 2px">${ph(1)}</div>`+keys.map(sec).join('');
+ else body=`<div style="display:flex;gap:14px;align-items:flex-start;${T.ph==='left'?'flex-direction:row-reverse;':''}"><div style="flex:1;min-width:0">${keys.length?sec(keys[0]):''}</div>${ph(0)}</div>`+keys.slice(1).map(sec).join('');
+ const dg=st.enableDongle?`<div class="tracking-dongle-block"><span>${E(st.dongleTrack||'')}</span><span>${E(st.dongleNote||'')}</span></div>`:'';
+ return `<div class="bio-root fl-${T.fl}" style="--bh:${col};--bb:${T.bBanner};--bf:${T.bBannerFg};--bt:${T.bText};margin:14px;min-height:1095px;position:relative;overflow:hidden;box-sizing:border-box;padding:16px 26px;background:${T.bBg};font-family:${T.ff};${bd}">${wm}<div style="position:relative">${art}${aus}${ttl}${body}${dg}</div></div>`;
+}
+/* ===== 24 NEW RESUME TEMPLATES (61-84) + style variants ===== */
+[["FAANG Clean ATS","standard","#1d4ed8","v-leftbar","mnc"],["Harvard Classic Serif","standard","#7f1d1d","v-serif","classic"],["Silicon Valley Minimal","standard","#111827","","ats"],["Notion Soft Pastel","standard","#6366f1","v-soft","creative"],["LinkedIn Blue Banner","hero-banner","#0a66c2","","mnc"],["Canva Pastel Sidebar","sidebar-left","#db2777","","sidebar"],["Fintech Emerald Bento","bento","#059669","v-boxh","creative"],["Consulting Navy Timeline","timeline","#1e3a8a","v-serif","mnc"],["Creative Coral Split","split-50","#f43f5e","v-boxh","creative"],["Healthcare Teal Edge","sidebar-right","#0f766e","v-leftbar","mnc"],["Legal Burgundy Centered","standard","#881337","v-center","classic"],["Sales Orange Banner","hero-banner","#ea580c","","mnc"],["Teacher Soft Green","standard","#15803d","v-soft","classic"],["Engineer Slate Bento","bento","#475569","v-leftbar","mnc"],["Designer Mono Swiss","swiss","#000000","","ats"],["Startup Violet Timeline","timeline","#7c3aed","v-boxh","creative"],["Banking Gold Centered","standard","#a16207","v-center","classic"],["HR Pink Split","split-50","#be185d","v-soft","mnc"],["Analyst Sky Sidebar","sidebar-left","#0369a1","","sidebar"],["Executive Black Serif","hero-banner","#1c1917","v-serif","mnc"],["Fresher Campus Blue","standard","#2563eb","v-boxh","fresher"],["Marketing Magenta Bento","bento","#c026d3","v-soft","creative"],["Operations Brown Right","sidebar-right","#78350f","v-leftbar","sidebar"],["Government Job Centered","standard","#1e293b","v-center","classic"]]
+.forEach((r,i)=>RESUME_TEMPLATES.push({id:61+i,name:r[0],cat:r[4],meta:'Trending • '+(r[3]||'clean')+' style',engine:r[1],accent:r[2],v:r[3]}));
+
+/* ===== designer: naye controls (sirf naye biodata templates ke liye) ===== */
+const dz=document.getElementById('bio-designer'),ext=document.createElement('div');
+ext.className='f-group f-full';ext.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:8px';
+const OPT={mS:['Side art',MOS.map(x=>[x,x])],mM:['Middle art',MOS.map(x=>[x,x])],banner:['Title bar',[['box','Box'],['ribbon','Ribbon'],['line','Lines'],['none','Plain']]],ph:['Photo',[['right','Right'],['left','Left'],['top','Top round']]],sec:['Sections',[['plain','Plain'],['box','Boxed'],['tint','Tinted']]],fl:['Fields',[['ref',': - style'],['lines','Dotted lines']]]};
+ext.innerHTML=Object.entries(OPT).map(([k,[l,o]])=>`<div class="f-group"><label>${l}</label><select data-b="${k}">${o.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select></div>`).join('');
+dz.querySelector('.card-body').appendChild(ext);
+const _u=updateAll;updateAll=function(){_u();ext.style.display=st.bio&&st.bio.g&&appMode==='biodata'?'grid':'none'};
+
+const _b=buildFullDocumentHtml;
+buildFullDocumentHtml=function(id){
+ if(appMode==='biodata'){const T=BT[id];return T&&T.g?bio2(id):_b(id)}
+ let h=_b(id);const t=RESUME_TEMPLATES.find(x=>x.id===id);
+ return t&&t.v?h.replace('class="acc"',`class="acc ${t.v}"`):h;
+};
+})();
+</script>
+
+<script id="arpana-v3-js">
+(function(){
+const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},SV=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const A=id=>document.getElementById(id),E=escapeHtml,BT=window.BT,fs=A('form-scroll');
+
+/* ===== 10 NEW MNC / TRENDING RESUME TEMPLATES ===== */
+[["MNC Navy ATS","standard","#1e3a8a"],["Big-4 Green Edge","sidebar-right","#4d7c0f"],["Consulting Purple Split","split-50","#7e22ce"],["Tech Blue Banner","hero-banner","#0f62fe"],["Startup Indigo Timeline","timeline","#4338ca"],["Finance Maroon Classic","standard","#7f1d1d"],["Product Manager Bento","bento","#0891b2"],["Data Analyst Teal Sidebar","sidebar-left","#115e59"],["Executive Charcoal Right","sidebar-right","#374151"],["Campus MNC Fresher","standard","#2563eb"]]
+.forEach((r,i)=>RESUME_TEMPLATES.push({id:51+i,name:r[0],cat:'mnc',meta:'MNC / Trending • ATS friendly',engine:r[1],accent:r[2]}));
+
+/* ===== ONLINE IMAGE ART (Wikimedia Commons, free, auto-select) ===== */
+const ARTS=[['Kalash','Om symbol','Ganesha'],['Diya','Swastika','Lakshmi'],['Diya','Lotus','Om symbol'],['Crescent and star','Bismillah calligraphy','Mosque'],['Khanda','Ik Onkar','Golden Temple'],['Rose flower','Wedding rings','Flower border'],[],['Flower','Rangoli','Flower'],['Lotus','Lotus','Lotus flower'],[],['Peacock feather','Diya','Peacock'],['Kalash','Swastika','Lakshmi'],['Mandala','Om symbol','Mandala'],['Dove','Christian cross','Dove'],['Diya','Swastika','Ganesha'],[],[],['Diya','Om symbol','Durga'],['Diya','Swastika','Radha Krishna'],['Diya','Om symbol','Shiva']];
+const KW={};ARTS.forEach((a,i)=>KW[126+i]=a);
+const PRE=['Ganesha','Lakshmi','Saraswati','Durga','Shiva','Krishna','Radha Krishna','Hanuman','Ram Sita','Diya','Kalash','Om symbol','Swastika','Lotus','Rangoli','Peacock','Mandala','Ik Onkar','Khanda','Crescent and star','Bismillah calligraphy','Christian cross','Dove','Rose flower','Wedding rings','Flower border'];
+const AC=LS('arpana_art_cache',{}),REQ={},pend={};let tm;
+const sched=()=>{clearTimeout(tm);tm=setTimeout(()=>updateAll(),250)};
+function find(kw){
+ if(!kw)return Promise.resolve([]);if(AC[kw])return Promise.resolve(AC[kw]);if(pend[kw])return pend[kw];
+ return pend[kw]=(async()=>{const out=[];
+  for(const f of ['drawing','bitmap']){if(out.length>=4)break;
+   try{const r=await fetch('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=10&prop=imageinfo&iiprop=url|mime&iiurlwidth=320&gsrsearch='+encodeURIComponent(kw+' filetype:'+f));
+    const d=await r.json();Object.values((d.query||{}).pages||{}).sort((a,b)=>a.index-b.index).forEach(p=>{const i=(p.imageinfo||[])[0];if(i&&/image\/(png|svg|jpeg)/.test(i.mime)&&!out.includes(i.thumburl||i.url))out.push(i.thumburl||i.url)});}catch(e){}}
+  if(!out.length&&window.manyImg){try{(await manyImg(kw)).slice(0,8).forEach(x=>out.push(x.t))}catch(e){}}if(out.length){AC[kw]=out.slice(0,8);SV('arpana_art_cache',AC)}delete pend[kw];return out})();
+}
+const need=kw=>{if(!kw||AC[kw]||REQ[kw])return;REQ[kw]=1;find(kw).then(sched)},pick=kw=>(AC[kw]||[])[0]||'';window.artNeed=need;window.artPick=pick;
+window.artRow=function(T,id){
+ if(T.bImg)return `<div style="text-align:center;margin:4px 0"><img src="${T.bImg}" style="max-height:90px;max-width:100%"></div>`;
+ const act=T===st.bio,k=(act&&T.art)||KW[id]||[];
+ if(!k.some(Boolean))return '';
+ const u=[0,1,2].map(i=>{need(k[i]);return (act&&T.img&&T.img[i])||pick(k[i])});
+ const im=(s,h)=>s?`<img src="${s}" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'" style="height:${h}px;max-width:150px;object-fit:contain">`:`<span style="display:inline-block;width:${h}px;height:${h}px"></span>`;
+ return `<div style="display:flex;justify-content:space-around;align-items:center;margin:4px 0 6px">${im(u[0],62)}${im(u[1],56)}${im(u[2],96)}${im(u[1],56)}${im(u[0],62)}</div>`;
+};
+window.artWater=function(T,id){
+ if(!T.bWater)return '';const act=T===st.bio,k=(act&&T.art)||KW[id]||[],s=(act&&T.img&&T.img[2])||pick(k[2]);
+ return s?`<img src="${s}" referrerpolicy="no-referrer" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:440px;opacity:.07;pointer-events:none">`:'';
+};
+/* designer: image controls (emoji fields hata diye) */
+const dz=A('bio-designer');
+dz.querySelectorAll('[data-b=bWater],[data-b=bIcons]').forEach(e=>e.closest('.f-group').remove());
+const art=document.createElement('div');art.className='f-group f-full';
+const opt='<option value="">— preset —</option>'+PRE.map(p=>`<option>${p}</option>`).join('');
+const slot=(i,l)=>`<div style="display:flex;gap:4px;margin-top:4px"><select data-art-sel="${i}" style="flex:1" title="${l}">${opt}</select><input data-art-kw="${i}" placeholder="${l} (ya apna keyword)" style="flex:1.3"><button class="btn-light" data-art-find="${i}">🔍</button></div>`;
+art.innerHTML='<label>🖼️ Header Images (online free, auto-select)</label>'+slot(0,'Side')+slot(1,'Middle')+slot(2,'Center')+'<div id="art-results" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"></div><small style="color:#64748b">Wikimedia Commons ki free images. Result par tap karke apni pasand chuno.</small>';
+dz.querySelector('.card-body').prepend(art);
+function slotSet(i,kw){const b=st.bio;if(!b)return;b.art=(b.art||KW[st.tpl]||['','','']).slice();b.img=(b.img||[]).slice();b.art[i]=kw;b.img[i]='';
+ find(kw).then(r=>{if(r[0])b.img[i]=r[0];A('art-results').innerHTML=r.map(u=>`<img src="${u}" data-pick="${i}" referrerpolicy="no-referrer" style="height:54px;border:1px solid #cbd5e1;border-radius:4px;cursor:pointer;background:#fff">`).join('')||'<small>Kuch nahi mila, dusra keyword try karo.</small>';updateAll()});updateAll()}
+art.addEventListener('input',e=>e.stopPropagation());
+art.addEventListener('change',e=>{const i=e.target.dataset.artSel;if(i!=null&&e.target.value){art.querySelector(`[data-art-kw="${i}"]`).value=e.target.value;slotSet(+i,e.target.value)}});
+art.addEventListener('click',e=>{const f=e.target.dataset.artFind,p=e.target.dataset.pick;
+ if(f!=null){const kw=art.querySelector(`[data-art-kw="${f}"]`).value.trim();if(kw)slotSet(+f,kw)}
+ else if(p!=null&&st.bio){st.bio.img=(st.bio.img||[]).slice();st.bio.img[+p]=e.target.src;updateAll()}});
+function syncArt(){if(art.contains(document.activeElement))return;const k=(st.bio&&(st.bio.art||KW[st.tpl]))||[];art.querySelectorAll('[data-art-kw]').forEach(i=>i.value=k[+i.dataset.artKw]||'')}
+const _u=updateAll;updateAll=function(){_u();syncArt()};
+
+/* ===== AI MODELS (Settings) ===== */
+let M=LS('arpana_ai_models',null);
+if(!M){const o=LS('arpana_ai_cfg',null);M={list:[],act:''};if(o&&o.key){M.list.push({id:'m0',name:'My '+o.provider,type:o.provider,base:o.base||'',model:o.model||'',key:o.key});M.act='m0'}}
+const saveM=()=>SV('arpana_ai_models',M);
+const PS={OpenAI:'https://api.openai.com/v1',OpenRouter:'https://openrouter.ai/api/v1',Groq:'https://api.groq.com/openai/v1',DeepSeek:'https://api.deepseek.com/v1',Mistral:'https://api.mistral.ai/v1',Together:'https://api.together.xyz/v1',xAI:'https://api.x.ai/v1','Ollama (local)':'http://localhost:11434/v1'};
+const TY={gemini:'Google Gemini',openai:'OpenAI-compatible (OpenAI, OpenRouter, Groq, DeepSeek, Ollama...)',anthropic:'Anthropic Claude'};
+const ov=document.createElement('div');ov.id='ai-set';
+ov.style.cssText='display:none;position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:2000;justify-content:center;align-items:flex-start;overflow:auto;padding:14px';
+ov.innerHTML=`<div style="background:#fff;border-radius:12px;max-width:520px;width:100%;padding:14px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>⚙️ AI Settings — Models</b><button class="btn-light" id="ms-close">✕ Band</button></div><div id="ms-list"></div>
+<div class="card" style="margin-top:8px"><div class="card-head" id="ms-t">➕ Naya Model Add Karo</div><div class="card-body">
+<div class="f-group f-full"><label>Display Name</label><input id="ms-name" placeholder="Jaise: Gemini Flash / DeepSeek"></div>
+<div class="f-group"><label>Type</label><select id="ms-type">${Object.entries(TY).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
+<div class="f-group" id="ms-pw"><label>Quick Preset</label><select id="ms-preset"><option value="">— custom —</option>${Object.keys(PS).map(k=>`<option>${k}</option>`).join('')}</select></div>
+<div class="f-group f-full" id="ms-bw"><label>Base URL</label><input id="ms-base" placeholder="https://.../v1"></div>
+<div class="f-group f-full"><label>Model ID (jo bhi model ho, khud likho)</label><input id="ms-model"></div>
+<div class="f-group f-full"><label>API Key</label><input id="ms-key" type="password"></div>
+<div class="f-group f-full" style="flex-direction:row;gap:6px"><button class="btn-pri" id="ms-save">💾 Save</button><button class="btn-light" id="ms-test">🧪 Test</button><button class="btn-light" id="ms-new">Naya</button></div>
+<div class="f-group f-full" id="ms-msg" style="font-size:12px"></div></div></div></div>`;
+document.body.appendChild(ov);
+let ed=null;
+const typ=()=>{const t=A('ms-type').value;A('ms-pw').style.display=A('ms-bw').style.display=t==='openai'?'flex':'none';A('ms-model').placeholder={gemini:'gemini-flash-latest',openai:'gpt-4o-mini',anthropic:'claude-sonnet-5-5'}[t]};
+function fill(m){ed=m&&m.id;A('ms-t').textContent=m?'✏️ Edit Model':'➕ Naya Model Add Karo';['name','model','key','base'].forEach(k=>A('ms-'+k).value=m?m[k]||'':'');A('ms-type').value=m?m.type:'openai';A('ms-preset').value='';typ()}
+const rd=()=>({id:ed||'m'+Date.now(),name:A('ms-name').value.trim()||'Model',type:A('ms-type').value,base:A('ms-base').value.trim()||'https://api.openai.com/v1',model:A('ms-model').value.trim(),key:A('ms-key').value.trim()});
+function listM(){A('ms-list').innerHTML=M.list.length?M.list.map(m=>`<div style="display:flex;gap:6px;align-items:center;padding:6px;border:1px solid #e2e8f0;border-radius:6px;margin-bottom:5px"><input type="radio" name="msact" data-use="${m.id}" style="width:auto" ${M.act===m.id?'checked':''}><div style="flex:1;min-width:0"><b>${E(m.name)}</b><br><small>${m.type} • ${E(m.model||'default')}</small></div><button class="btn-light" data-ed="${m.id}">Edit</button><button class="btn-danger" data-rm="${m.id}">✕</button></div>`).join(''):'<small>Abhi koi model nahi hai. Neeche se add karo.</small>';sel()}
+function sel(){A('ai-msel').innerHTML=M.list.map(m=>`<option value="${m.id}" ${M.act===m.id?'selected':''}>${E(m.name)} (${E(m.model||m.type)})</option>`).join('')||'<option value="">— ⚙️ Settings me model add karo —</option>'}
+ov.addEventListener('click',e=>{const t=e.target,d=t.dataset;
+ if(t===ov||t.id==='ms-close')ov.style.display='none';
+ else if(d.ed)fill(M.list.find(x=>x.id===d.ed));
+ else if(d.rm){M.list=M.list.filter(x=>x.id!==d.rm);if(M.act===d.rm)M.act=(M.list[0]||{}).id||'';saveM();listM()}
+ else if(d.use){M.act=d.use;saveM();sel()}
+ else if(t.id==='ms-new')fill(null);
+ else if(t.id==='ms-save'){const m=rd();if(!m.key){A('ms-msg').textContent='⚠️ API key daalo.';return}const i=M.list.findIndex(x=>x.id===m.id);i>=0?M.list[i]=m:M.list.push(m);if(i<0||!M.act)M.act=m.id;saveM();ed=m.id;listM();A('ms-msg').textContent='✅ Save ho gaya. Test dabake check kar lo.'}
+ else if(t.id==='ms-test'){A('ms-msg').textContent='⏳ Test ho raha hai...';callAI('Reply with the single word OK',rd()).then(r=>A('ms-msg').textContent='✅ Chal raha hai: '+String(r).slice(0,40)).catch(x=>A('ms-msg').textContent='❌ '+x.message)}});
+A('ms-preset').onchange=e=>{if(e.target.value)A('ms-base').value=PS[e.target.value]};A('ms-type').onchange=typ;
+const openSet=()=>{fill(null);listM();ov.style.display='flex'};
+$('btn-rst').insertAdjacentHTML('beforebegin','<button class="btn-light" id="btn-ai-gear">⚙️ AI</button>');A('btn-ai-gear').onclick=openSet;
+
+async function callAI(p,m){
+ let r,d;const bad=()=>{throw new Error((d.error&&(d.error.message||d.error))||'Error '+r.status)};
+ if(m.type==='gemini'){r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m.model||'gemini-flash-latest')}:generateContent?key=${encodeURIComponent(m.key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({contents:[{parts:[{text:p}]}]},/JSON/.test(p)?{generationConfig:{responseMimeType:'application/json'}}:{}))});d=await r.json();if(!r.ok)bad();return d.candidates[0].content.parts.map(x=>x.text||'').join('')}
+ if(m.type==='anthropic'){r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':m.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:m.model||'claude-sonnet-5-5',max_tokens:4000,messages:[{role:'user',content:p}]})});d=await r.json();if(!r.ok)bad();return d.content.map(x=>x.text||'').join('')}
+ r=await fetch(m.base.replace(/\/+$/,'')+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+m.key},body:JSON.stringify({model:m.model||'gpt-4o-mini',messages:[{role:'user',content:p}]})});d=await r.json();if(!r.ok)bad();return d.choices[0].message.content;
+}
+const parse=t=>{t=String(t).replace(/```json|```/g,'');const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<0)throw new Error('AI ne sahi JSON nahi diya, dobara try karo.');return JSON.parse(t.slice(a,b+1))};
+
+/* ===== AI CARD ===== */
+const card=document.createElement('div');card.className='card';card.id='ai-card';
+card.innerHTML=`<div class="card-head"><span>🤖 AI Assistant</span><button class="btn-light" id="ai-gear">⚙️ Models / Settings</button></div><div class="card-body">
+<div class="f-group f-full"><label>AI Model</label><select id="ai-msel"></select></div>
+<div class="f-group f-full"><label>Template Choice</label><select id="ai-tpl"></select></div>
+<div class="f-group f-full"><label>Prompt (kya banana hai)</label><textarea id="ai-prompt" style="min-height:90px" placeholder="Jaise: Ek badhiya marriage biodata banao. Naam Smiti Kumari, DOB 12-08-1998, Graduation 70%, Father Govt employee, Lalbag Nalanda Bihar. Hindi me likho."></textarea></div>
+<div class="f-group f-full" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="ai-sample" style="width:auto"><label for="ai-sample" style="text-transform:none;font-size:12px;color:#0f172a;cursor:pointer">Jo details nahi di unme sample data bhar do</label></div>
+<div class="f-group f-full"><button class="btn-pri" id="ai-go" style="padding:10px">✨ AI se Generate Karo</button><div id="ai-status" style="font-size:12px;margin-top:6px;line-height:1.4;color:#334155"></div></div>
+<div class="f-group f-full" id="ai-after" style="display:none;flex-direction:row;gap:6px"><button class="btn-light" id="ai-same" style="flex:1;white-space:normal">🔄 Same Template (dobara likho)</button><button class="btn-dark" id="ai-newt" style="flex:1;white-space:normal">🎨 New Template Generate</button></div></div>`;
+fs.insertBefore(card,fs.firstChild);
+card.addEventListener('input',e=>e.stopPropagation());
+A('ai-gear').onclick=openSet;A('ai-msel').onchange=e=>{M.act=e.target.value;saveM()};
+const cur=()=>(appMode==='resume'?RESUME_TEMPLATES:BIODATA_TEMPLATES).find(t=>t.id===st.tpl)||{name:''};
+function fillTpl(){const L=appMode==='resume'?RESUME_TEMPLATES:BIODATA_TEMPLATES;A('ai-tpl').innerHTML='<option value="auto">🤖 AI khud best template chune</option><option value="keep">Abhi wala template rakho</option>'+L.map(t=>`<option value="${t.id}">${t.id} • ${E(t.name)}</option>`).join('');A('ai-tpl').value='auto'}
+const bullets=v=>Array.isArray(v)?v.map(x=>'• '+String(x).replace(/^[•\-\s]+/,'')).join('\n'):String(v==null?'':v);
+const grid=v=>Array.isArray(v)?v.filter(x=>x&&(x.l||x.v)).map(x=>({l:String(x.l||''),v:String(x.v||'')})):null;
+function mkPrompt(u,ch,sample,again){
+ const bio=appMode==='biodata',L=bio?BIODATA_TEMPLATES:RESUME_TEMPLATES;
+ const sch=bio?'{"template_id":0,"template_reason":"","docTitle":"BIO-DATA","auspicious":"|| Shree Ganeshay Namah ||","personal":[{"l":"NAME","v":""},{"l":"DATE OF BIRTH","v":""},{"l":"HEIGHT","v":""},{"l":"COMPLEXION","v":""},{"l":"EDUCATION","v":""},{"l":"HOBBIES","v":""}],"address":[{"l":"PERMANENT ADDRESS","v":""}],"contact":[{"l":"MOBILE","v":""}],"other":[{"l":"LABEL","v":""}],"edu":[{"course":"","school":"","year":"","marks":""}],"family":[{"l":"FATHER\'S NAME & OCC.","v":""},{"l":"MOTHER\'S NAME & OCC.","v":""}],"declaration":{"text":"","place":"","date":""}}'
+ :'{"template_id":0,"template_reason":"","docTitle":"RESUME","head":{"name":"","role":"","email":"","phone":"","location":""},"summary":"2-3 sentences","exp":["bullet strings"],"edu":[{"course":"","school":"","year":"","marks":""}],"skills":["..."],"strengths":["..."],"personal":[{"l":"Label","v":"Value"}],"declaration":{"text":"","place":"","date":""}}';
+ return `You are a ${bio?'Indian biodata (job/marriage)':'professional resume'} writer.\nReturn ONLY one valid JSON object, no markdown.\nWrite in the language the user asks for.\n${sample?'For details not given, fill realistic SAMPLE values.':'NEVER invent personal facts the user did not give (names, phone, email, DOB, addresses, marks); use "" for those.'}\nUse **text** for bold where useful.${again?'\nWrite a fresh alternative wording.':''}\n${ch==='auto'?'Pick the best template_id from:\n'+L.map(t=>t.id+': '+t.name+' ('+t.meta+')').join('\n'):'Set template_id to '+(ch==='keep'?st.tpl:ch)+'.'}\nJSON shape:\n${sch}\n\nUser request:\n${u}`;
+}
+function apply(j,ch){
+ const S=st.sections;if(typeof j.docTitle==='string')st.docTitle=j.docTitle;
+ if(appMode==='biodata'&&typeof j.auspicious==='string')st.auspicious=j.auspicious;
+ if(appMode==='resume'){if(S.personal_head&&j.head)['name','role','email','phone','location'].forEach(k=>{if(typeof j.head[k]==='string')S.personal_head[k]=j.head[k]});
+  if(S.summary&&j.summary!=null)S.summary.v=String(j.summary);if(S.exp&&j.exp!=null)S.exp.v=bullets(j.exp);if(S.skills&&j.skills!=null)S.skills.v=bullets(j.skills);if(S.strengths&&j.strengths!=null)S.strengths.v=bullets(j.strengths);if(S.personal&&grid(j.personal))S.personal.items=grid(j.personal)}
+ else['personal','address','contact','other','family'].forEach(k=>{const g=grid(j[k]);if(S[k]&&g)S[k].items=g});
+ if(S.edu&&Array.isArray(j.edu))S.edu.rows=j.edu.map(r=>({course:String(r.course||''),school:String(r.school||''),year:String(r.year||''),marks:String(r.marks||'')}));
+ if(S.dec&&j.declaration)['text','place','date'].forEach(k=>{if(typeof j.declaration[k]==='string')S.dec[k]=j.declaration[k]});
+ const L=appMode==='resume'?RESUME_TEMPLATES:BIODATA_TEMPLATES;let t=null;
+ if(ch==='auto')t=parseInt(j.template_id,10);else if(ch!=='keep')t=parseInt(ch,10);
+ if(t&&L.some(x=>x.id===t))st.tpl=t;
+}
+/* AI se naya template design */
+function regTpl(e){
+ if(e.mode==='bio'){BT[e.id]=e.T;KW[e.id]=e.art;BIODATA_TEMPLATES.push({id:e.id,name:e.T.name,cat:'ai',meta:'✨ AI generated theme',cls:''})}
+ else RESUME_TEMPLATES.push({id:e.id,name:e.name,cat:'ai',meta:'✨ AI generated style',engine:e.engine,accent:e.accent});
+}
+async function newTpl(m,txt){
+ const bio=appMode==='biodata',L=bio?BIODATA_TEMPLATES:RESUME_TEMPLATES,c=cur().name,base=bio?200:300;
+ const p=bio?`Design a NEW, visually distinct Indian biodata page theme for: ${txt}\nReturn ONLY JSON: {"name":"","bStyle":"squares|solid|double|dashed|dotted|ridge|groove","bColor":"#rrggbb","bWidth":8,"bBanner":"#rrggbb","bBannerFg":"#rrggbb","bHead":"#rrggbb","bText":"#rrggbb dark","bBg":"#rrggbb very light","bHeadStyle":"ital|band|plain","watermark":true,"art":["side image keyword","middle image keyword","center image keyword"]}\nArt keywords are simple English search terms for free images (e.g. Ganesha, Lakshmi, Diya, Kalash, Om symbol, Lotus, Peacock, Rose flower, Crescent and star, Ik Onkar, Christian cross). Must differ from "${c}".`
+ :`Design a NEW resume template style for: ${txt}\nReturn ONLY JSON: {"name":"","engine":"sidebar-left|sidebar-right|split-50|timeline|bento|hero-banner|swiss|standard","accent":"#rrggbb"}. Must differ from "${c}".`;
+ const j=parse(await callAI(p,m)),hx=(v,d)=>/^#[0-9a-f]{6}$/i.test(v)?v:d,id=Math.max(base-1,...L.map(t=>t.id).filter(x=>x>=base))+1,name=String(j.name||'AI Template').slice(0,40);
+ const e=bio?{mode:'bio',id,art:(Array.isArray(j.art)?j.art:[]).slice(0,3).map(String),T:{name,bStyle:['squares','solid','double','dashed','dotted','ridge','groove'].includes(j.bStyle)?j.bStyle:'solid',bColor:hx(j.bColor,'#b91c1c'),bWidth:Math.min(16,Math.max(2,+j.bWidth||8)),bBanner:hx(j.bBanner,'#991b1b'),bBannerFg:hx(j.bBannerFg,'#ffffff'),bHead:hx(j.bHead,'#991b1b'),bText:hx(j.bText,'#1e293b'),bBg:hx(j.bBg,'#ffffff'),bHeadStyle:['ital','band','plain'].includes(j.bHeadStyle)?j.bHeadStyle:'ital',bWater:j.watermark?'1':'',bIcons:''}}
+ :{mode:'res',id,name,engine:['sidebar-left','sidebar-right','split-50','timeline','bento','hero-banner','swiss','standard'].includes(j.engine)?j.engine:'standard',accent:hx(j.accent,'#2563eb')};
+ regTpl(e);const s=LS('arpana_ai_tpls',[]);s.push(e);SV('arpana_ai_tpls',s);
+ st.tpl=id;fillTpl();A('ai-tpl').value=String(id);renderCategoryFilters();updateAll();centerActiveCard();
+}
+window.arpAI={run:async p=>{const m=M.list.find(x=>x.id===M.act);if(!m)throw new Error('Pehle ⚙️ Settings me model add karo.');return parse(await callAI(p,m))},fill:fillTpl};let last='';
+async function run(kind){
+ const m=M.list.find(x=>x.id===M.act),stt=A('ai-status'),txt=kind==='new'?A('ai-prompt').value.trim():last;
+ if(!m){stt.textContent='⚠️ Pehle ⚙️ Settings me model add karo.';return}
+ if(!txt){stt.textContent='⚠️ Pehle prompt likho.';return}
+ if(kind==='new')last=txt;
+ const bs=['ai-go','ai-same','ai-newt'].map(A);bs.forEach(b=>b.disabled=true);stt.textContent='⏳ AI kaam kar raha hai...';
+ try{
+  if(kind==='newt'){await newTpl(m,txt);stt.innerHTML='✅ Naya template ban gaya: <b>'+E(cur().name)+'</b>. Pasand na aaye to dobara dabao.'}
+  else{const ch=kind==='same'?'keep':A('ai-tpl').value,j=parse(await callAI(mkPrompt(txt,ch,A('ai-sample').checked,kind==='same'),m));apply(j,ch);renderForms();updateAll();centerActiveCard();
+   stt.innerHTML='✅ Ho gaya! Template: <b>'+E(cur().name)+'</b>'+(ch==='auto'&&j.template_reason?' — '+E(j.template_reason):'');}
+  A('ai-after').style.display='flex';fs.scrollTop=0;
+ }catch(e){stt.textContent='❌ '+(e.message||e)}
+ bs.forEach(b=>b.disabled=false);
+}
+A('ai-go').onclick=()=>run('new');A('ai-same').onclick=()=>run('same');A('ai-newt').onclick=()=>run('newt');
+
+/* ===== counts, filters, init ===== */
+const _rc=renderCategoryFilters;
+renderCategoryFilters=function(){_rc();const b=A('category-filter-bar'),L=appMode==='resume'?RESUME_TEMPLATES:BIODATA_TEMPLATES,p=(c,t)=>`<div class="cat-pill ${currentCatFilter===c?'active':''}" data-cat="${c}">${t}</div>`;
+ b.innerHTML=b.innerHTML.replace(/\(\d+\)/,`(${L.length})`)+(appMode==='resume'?p('mnc','💼 MNC & Trending'):'')+(L.some(t=>t.cat==='ai')?p('ai','✨ AI Templates'):'')};
+function cnt(){document.querySelector('#btn-mode-resume .mode-badge').textContent=RESUME_TEMPLATES.length;document.querySelector('#btn-mode-biodata .mode-badge').textContent=BIODATA_TEMPLATES.length;
+ A('carousel-main-title').textContent=appMode==='resume'?`${RESUME_TEMPLATES.length} Resume Formats (MNC & Trending)`:`${BIODATA_TEMPLATES.length} Biodata Formats (Image Art, Fully Editable)`}
+const _s=switchMode;switchMode=function(m){_s(m);cnt();fillTpl()};
+LS('arpana_ai_tpls',[]).forEach(regTpl);
+cnt();fillTpl();listM();renderCategoryFilters();updateAll();
+})();
+</script>
+
+<script id="arpana-cm-js">
+(function(){
+const A=id=>document.getElementById(id),sel=A('select-page-margin');
+sel.insertAdjacentHTML('beforeend','<option value="custom">✏️ Custom (khud set karo)</option>');
+const box=document.createElement('div');box.className='f-group f-full';box.style.cssText='display:none;grid-template-columns:1fr 1fr;gap:8px;background:#f1f5f9;padding:8px;border-radius:6px;border:1px solid #e2e8f0';
+const F=[['t','⬆️ Upar (mm)'],['b','⬇️ Neeche (mm)'],['l','⬅️ Left (mm)'],['r','➡️ Right (mm)']];
+box.innerHTML=F.map(([k,l])=>`<div class="f-group"><label>${l}</label><input type="number" min="0" max="60" step="1" data-cm="${k}"></div>`).join('')+'<button class="btn-light" id="cm-reset" style="grid-column:1/-1">↺ Default (8 / 8 / 10 / 10 mm)</button><small style="grid-column:1/-1;color:#64748b">Sab templates par lagta hai. 10 mm ≈ 1 cm. Print me bhi yehi margin aayega.</small>';
+sel.closest('.f-group').after(box);
+const DEF=()=>({t:8,b:8,l:10,r:10});
+function apply(){
+ const on=st.marginClass==='custom',c=on?(st.cm=st.cm||DEF()):null;
+ [A('paper'),...document.querySelectorAll('.card-preview-canvas')].forEach(e=>F.forEach(([k])=>{const v='--m'+k;c?e.style.setProperty(v,(+c[k]||0)+'mm'):e.style.removeProperty(v)}));
+ box.style.display=on?'grid':'none';
+ if(on&&!box.contains(document.activeElement))box.querySelectorAll('[data-cm]').forEach(i=>i.value=c[i.dataset.cm]);
+}
+box.addEventListener('input',e=>{const k=e.target.dataset.cm;if(!k)return;st.cm=st.cm||DEF();st.cm[k]=Math.max(0,Math.min(60,+e.target.value||0));e.stopPropagation();updateAll()});
+A('cm-reset').onclick=()=>{st.cm=DEF();updateAll()};
+const _u=updateAll;updateAll=function(){_u();apply()};
+sel.value=st.marginClass||'margin-standard';updateAll();
+})();
+</script>
+<script id="arpana-dty-js">
+(function(){
+const A=id=>document.getElementById(id),E=escapeHtml,fs=A('form-scroll');
+const AL=[[/gan(e|a)sh|ganpati|vinayak/,'Ganesha'],[/lakshmi|laxmi|lakhsmi/,'Lakshmi'],[/saraswati/,'Saraswati'],[/durga|maa|mata/,'Durga'],[/shiv|mahadev|shankar/,'Shiva'],[/radha/,'Radha Krishna'],[/krish|kanha/,'Krishna'],[/hanuman|bajrang/,'Hanuman'],[/\bram\b|sita|rama/,'Rama Sita'],[/sai/,'Sai Baba'],[/^om$|aum/,'Om symbol'],[/kalash/,'Kalash'],[/diya|deep/,'Diya oil lamp'],[/waheguru|nanak|onkar/,'Ik Onkar'],[/allah|bismillah/,'Bismillah calligraphy'],[/jesus|christ|cross/,'Jesus Christ']];
+const norm=q=>{const s=q.toLowerCase().replace(/\b(ji|bhagwan|photo|image|hd|pic)\b/g,'').trim();for(const[r,k]of AL)if(r.test(s))return k;return q.trim()};
+window.dtyNorm=norm;const CH=['Ganesh ji','Lakshmi ji','Saraswati','Durga Maa','Shiv ji','Krishna','Radha Krishna','Hanuman ji','Ram Sita','Sai Baba','Om','Kalash','Diya','Waheguru','Allah','Jesus'];
+const mem={};
+const TF=(u,ms=9000)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(u,{signal:c.signal}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).finally(()=>clearTimeout(t))};
+const em=e=>e.name==='AbortError'?'timeout':e.message;
+async function wk(q){
+ const base='https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=30&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=330&gsrsearch=',out=[],seen={};
+ for(const q2 of [q+' filetype:bitmap',q+' filetype:drawing',q]){
+  if(out.length>=12)break;
+  const d=await TF(base+encodeURIComponent(q2));
+  Object.values((d.query||{}).pages||{}).sort((a,b)=>a.index-b.index).forEach(p=>{const i=(p.imageinfo||[])[0];
+   if(!i||!/image\/(png|svg|jpeg)/.test(i.mime)||i.width<400||seen[i.url])return;seen[i.url]=1;
+   const t=i.thumburl||i.url,hd=(/svg/.test(i.mime)||i.width>960)?t.replace(/\/\d+px-/,'/960px-'):i.url;out.push({t,hd})});
+ }
+ return out;
+}
+async function ov(q){const d=await TF('https://api.openverse.org/v1/images/?page_size=20&q='+encodeURIComponent(q));return (d.results||[]).filter(x=>x.url&&x.thumbnail).map(x=>({t:x.thumbnail,hd:x.url}))}
+async function many(kw){
+ if(mem[kw])return mem[kw];const er=[];let r=[];
+ try{r=await wk(kw)}catch(e){er.push('Wikimedia: '+em(e))}
+ if(r.length<8){try{r=r.concat(await ov(kw))}catch(e){er.push('Openverse: '+em(e))}}
+ const seen={};r=r.filter(x=>!seen[x.hd]&&(seen[x.hd]=1)).slice(0,20);
+ window.imgErr=r.length?'':er.join(' | ');if(r.length)mem[kw]=r;return r;
+}
+window.manyImg=many;
+const ens=()=>st.dty=st.dty||{top:{u:'',s:100},wm:{u:'',s:460,o:10},bot:{u:'',s:90}};
+const card=document.createElement('div');card.className='card';card.id='dty-card';card.style.display='none';
+card.innerHTML=`<div class="card-head">🕉️ Deity Images — Ganesh ji / Lakshmi ji vagairah</div><div class="card-body">
+<div class="f-group f-full"><label>Naam likho (jaise: Ganesh ji, Lakshmi ji) — 20 tak HD images apne aap aayengi</label><div style="display:flex;gap:4px"><input id="dty-q" placeholder="Ganesh ji"><button class="btn-pri" id="dty-go">🔍</button></div></div>
+<div class="f-group f-full" style="flex-direction:row;flex-wrap:wrap;gap:4px">${CH.map(c=>`<button class="persona-btn" data-ch="${c}">${c}</button>`).join('')}</div>
+<div class="f-group f-full"><label>Jo image chuno wo kahan lagani hai?</label><select id="dty-tg"><option value="top">⬆️ Upar (header me)</option><option value="wm">🖼️ Watermark (page ke beech)</option><option value="bot">⬇️ Neeche</option></select></div>
+<div class="f-group f-full" id="dty-res" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px"></div>
+<div class="f-group f-full"><label>📤 Ya apni image upload karo (upar chune hue jagah par lagegi)</label><input type="file" id="dty-up" accept="image/*"></div>
+<div class="f-group f-full"><label>🔗 Ya image ka link paste karo (https://...jpg / png)</label><div style="display:flex;gap:4px"><input id="dty-url" placeholder="https://..."><button class="btn-light" id="dty-urlgo">Lagao</button></div></div>
+<div class="f-group f-full" id="dty-ctl" style="gap:6px"></div></div>`;
+fs.insertBefore(card,fs.firstChild);
+card.addEventListener('input',e=>e.stopPropagation());
+let tm;
+async function go(q){
+ q=(q||A('dty-q').value).trim();if(q.length<2)return;const res=A('dty-res');res.innerHTML='<small style="grid-column:1/-1">⏳ Dhoondh raha hoon: '+E(norm(q))+'...</small>';
+ const r=await many(norm(q));
+ res.innerHTML=r.length?r.map(x=>`<img src="${x.t}" data-hd="${x.hd}" referrerpolicy="no-referrer" style="width:100%;height:84px;object-fit:contain;border:1px solid #cbd5e1;border-radius:6px;background:#fff;cursor:pointer">`).join(''):'<small style="grid-column:1/-1">Kuch nahi mila.'+(window.imgErr?'<br>⚠️ '+E(window.imgErr):'')+'<br>Internet / VPN / AdBlock check karo, dusra naam likho, ya neeche image ka link paste karo.</small>';
+}
+A('dty-go').onclick=()=>go();
+A('dty-q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(go,700)});
+A('dty-q').addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(tm);go()}});
+card.addEventListener('click',e=>{const t=e.target,d=t.dataset;
+ if(d.ch){A('dty-q').value=d.ch;go(d.ch)}
+ else if(d.hd){ens()[A('dty-tg').value].u=d.hd;updateAll()}
+ else if(d.x){ens()[d.x].u='';updateAll()}
+ else if(t.id==='dty-urlgo'){const u=A('dty-url').value.trim();if(/^https?:\/\//.test(u)){ens()[A('dty-tg').value].u=u;updateAll()}}});
+A('dty-up').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{ens()[A('dty-tg').value].u=r.result;updateAll()};r.readAsDataURL(f)});
+const NM={top:'⬆️ Upar',wm:'🖼️ Watermark',bot:'⬇️ Neeche'},RG={top:[40,220],wm:[200,700],bot:[40,200]};
+let key='';
+function ctl(){
+ const d=st.dty;if(!d)return;const k=JSON.stringify(['top','wm','bot'].map(s=>d[s].u.slice(-30)));
+ if(k===key||card.contains(document.activeElement)&&document.activeElement.type==='range')return;key=k;
+ A('dty-ctl').innerHTML=['top','wm','bot'].filter(s=>d[s].u).map(s=>`<div style="display:flex;gap:6px;align-items:center;border:1px solid #e2e8f0;border-radius:6px;padding:5px"><img src="${d[s].u}" style="width:38px;height:38px;object-fit:contain"><div style="flex:1;font-size:11px"><b>${NM[s]}</b> size <input type="range" data-d="${s}.s" min="${RG[s][0]}" max="${RG[s][1]}" value="${d[s].s}" style="padding:0">${s==='wm'?'<br>Halka/gehra <input type="range" data-d="wm.o" min="3" max="40" value="'+d.wm.o+'" style="padding:0">':''}</div><button class="btn-danger" data-x="${s}">✕</button></div>`).join('');
+}
+card.addEventListener('input',e=>{const p=e.target.dataset.d;if(!p)return;const[s,f]=p.split('.');ens()[s][f]=+e.target.value;updateAll()});
+/* page par image lagana */
+function inject(h){
+ const d=st.dty;if(!d||!(d.top.u||d.wm.u||d.bot.u))return h;
+ const im=(u,s)=>`<img src="${u}" referrerpolicy="no-referrer" style="height:${s}px;max-width:90%;object-fit:contain">`;
+ if(d.wm.u)h=h.replace(/<img[^>]*opacity:\.07[^>]*>/,'');
+ if(d.top.u){const t=`<div style="text-align:center;margin:2px 0 6px">${im(d.top.u,d.top.s)}</div>`,a='<div style="position:relative">';h=h.includes(a)?h.replace(a,a+t):h.replace('<div class="paper-inner-pad">','<div class="paper-inner-pad">'+t)}
+ if(d.bot.u){const i=h.lastIndexOf('</div>');h=h.slice(0,i)+`<div style="text-align:center;margin:10px 0 2px">${im(d.bot.u,d.bot.s)}</div>`+h.slice(i)}
+ const wm=d.wm.u?`<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:5;overflow:hidden"><img src="${d.wm.u}" referrerpolicy="no-referrer" style="width:${d.wm.s}px;max-width:95%;opacity:${d.wm.o/100};mix-blend-mode:multiply"></div>`:'';
+ return `<div style="position:relative;min-height:1123px">${wm}${h}</div>`;
+}
+const _b=buildFullDocumentHtml;buildFullDocumentHtml=function(id){const h=_b(id);return appMode==='biodata'?inject(h):h};
+const _u=updateAll;updateAll=function(){_u();card.style.display=appMode==='biodata'?'block':'none';ctl()};
+updateAll();
+})();
+</script>
+<style id="arpana-mobile-css">
+.preview-wrap{align-items:flex-start;touch-action:pan-x pan-y}
+#paper,.preview-toolbar{margin-left:auto;margin-right:auto}
+.mob-only{display:none}
+@media(min-width:861px) and (max-width:1200px){main{grid-template-columns:400px minmax(0,1fr)}}
+@media(max-width:860px){
+ .mob-only{display:flex}
+ header{flex-wrap:wrap;justify-content:center;row-gap:6px}
+ .brand{font-size:17px}
+ input,select,textarea{font-size:16px!important;padding:11px 12px}
+ input[type=checkbox],input[type=radio]{width:auto!important}
+ button{min-height:42px;font-size:13px}
+ label{font-size:11.5px}
+ .card-head{font-size:14px;padding:11px 12px}
+ .card-body{padding:12px}
+ .panel-head{font-size:15px}
+ .cat-pill{font-size:12.5px;padding:8px 14px}
+ .persona-btn{font-size:12.5px;padding:8px 11px}
+ .carousel-title{font-size:19px}
+ .card-preview-stage{width:min(78vw,320px);height:auto;aspect-ratio:794/1123}
+ .zoom-controls button{padding:8px 14px;font-size:16px}
+ .preview-toolbar{width:100%;font-size:13px;flex-wrap:wrap;gap:6px}
+ .mobile-bottom-nav{padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+ .mob-nav-btn{font-size:12px;padding:8px 2px}
+ .mob-nav-btn span:first-child{font-size:21px!important}
+ #form-scroll{padding:8px}
+}
+</style>
+<script id="arpana-v5-js">
+(function(){
+const A=id=>document.getElementById(id),fs=A('form-scroll');
+/* ===== AUTOMATIC DATE ===== */
+const today=()=>new Date().toLocaleDateString('en-GB');
+function syncDate(){const i=document.querySelector('[data-dec-f="date"]'),c=A('auto-date');if(i&&c){if(document.activeElement!==c)c.checked=st.autoDate!==false;if(document.activeElement!==i)i.value=(st.sections.dec||{}).date||''}}
+const _u=updateAll;updateAll=function(){if(st.autoDate!==false&&st.sections&&st.sections.dec)st.sections.dec.date=today();_u();syncDate()};
+const _rd=renderDynamicSectionForms;
+renderDynamicSectionForms=function(){_rd();const i=document.querySelector('[data-dec-f="date"]');if(!i)return;
+ i.closest('.f-group').insertAdjacentHTML('afterend','<div class="f-group f-full"><label style="text-transform:none;display:flex;gap:6px;align-items:center;cursor:pointer;font-size:12px;color:#0f172a"><input type="checkbox" id="auto-date" style="width:auto"> 📅 Date automatic (hamesha aaj ki date)</label></div>');syncDate()};
+fs.addEventListener('input',e=>{if(e.target.dataset.decF==='date')st.autoDate=false},true);
+fs.addEventListener('change',e=>{if(e.target.id==='auto-date'){st.autoDate=e.target.checked;updateAll()}});
+/* ===== ZOOM (layout-safe) + PINCH + DOUBLE TAP ===== */
+applyZoom=function(){const p=A('paper');if(!p)return;p.style.transform='none';p.style.marginBottom='0';p.style.zoom=currentZoom;A('zoom-val').textContent=Math.round(currentZoom*100)+'%'};
+autoFitPaper=function(){const c=A('preview-wrap');if(!c||!c.clientWidth)return;const m=innerWidth<=860;currentZoom=Math.min(m?1:1.3,Math.max(.3,(c.clientWidth-(m?12:40))/794));applyZoom()};
+A('zoom-fit').onclick=()=>autoFitPaper();
+A('zoom-in').onclick=()=>{currentZoom=Math.min(2.5,currentZoom+.1);applyZoom()};
+A('zoom-out').onclick=()=>{currentZoom=Math.max(.3,currentZoom-.1);applyZoom()};
+window.addEventListener('resize',()=>{autoFitPaper();fitCards()});
+const pw=A('preview-wrap'),dist=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+let d0=0,z0=1,lt=0;
+pw.addEventListener('touchstart',e=>{if(e.touches.length===2){d0=dist(e);z0=currentZoom}else{const n=Date.now();if(n-lt<300){if(Math.abs(currentZoom-1)<.05)autoFitPaper();else{currentZoom=1;applyZoom()}}lt=n}},{passive:true});
+pw.addEventListener('touchmove',e=>{if(e.touches.length===2&&d0){e.preventDefault();currentZoom=Math.min(2.5,Math.max(.3,z0*dist(e)/d0));applyZoom()}},{passive:false});
+pw.addEventListener('touchend',()=>{d0=0});
+/* ===== MOBILE: bade template cards + actions ===== */
+function fitCards(){const c=document.querySelector('.card-preview-stage');if(!c||c.clientWidth<50)return;const s=c.clientWidth/794;document.querySelectorAll('.card-preview-canvas').forEach(x=>x.style.setProperty('transform','scale('+s+')','important'))}
+const _rc=renderCarousel;renderCarousel=function(){_rc();fitCards()};
+const _sv=setMobileView;setMobileView=function(v){_sv(v);setTimeout(()=>{fitCards();autoFitPaper()},220)};
+const ma=document.createElement('div');ma.className='mob-only';ma.style.cssText='gap:6px;padding:8px;flex-wrap:wrap;background:#f8fafc;border-bottom:1px solid #e2e8f0';
+ma.innerHTML=[['btn-save','💾 Save'],['btn-load','📂 Load'],['btn-rst','↺ Reset'],['btn-pdf','⬇ PDF']].map(x=>`<button class="btn-light" data-fw="${x[0]}" style="flex:1">${x[1]}</button>`).join('');
+document.querySelector('.edit-panel .panel-head').after(ma);
+ma.addEventListener('click',e=>{const i=e.target.dataset.fw;if(i)A(i).click()});
+A('ver').textContent='v3 \u2022 '+RESUME_TEMPLATES.length+' / '+BIODATA_TEMPLATES.length;renderForms();updateAll();autoFitPaper();fitCards();
+})();
+</script>
+<script id="arpana-v6-js">
+(function(){
+const A=id=>document.getElementById(id),E=escapeHtml,BT=window.BT,LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const MOS=['kalash','omflower','diya','lotus','swastik','crescent','cross','none'],BS=['squares','solid','double','dashed','dotted','ridge','groove'],EN=['sidebar-left','sidebar-right','split-50','timeline','bento','hero-banner','swiss','standard'],VV=['','v-boxh','v-leftbar','v-center','v-serif','v-soft'];
+const hx=(v,d)=>/^#[0-9a-f]{6}$/i.test(v)?v:d,ok=(v,a,d)=>a.includes(v)?v:d,nid=(L,b)=>Math.max(b-1,...L.map(t=>t.id).filter(x=>x>=b))+1;
+/* ===== AI TRENDING TEMPLATES ===== */
+const saved=LS('arpana_ai_tpls2',[]);
+function reg(e){if(e.m==='b'){BT[e.id]=e.T;BIODATA_TEMPLATES.push({id:e.id,name:e.T.name,cat:'ai',meta:'✨ AI • Trending image style',cls:''})}else RESUME_TEMPLATES.push({id:e.id,name:e.name,cat:'ai',meta:'✨ AI • Trending style',engine:e.engine,accent:e.accent,v:e.v})}
+saved.forEach(reg);
+async function gen(n,hint){
+ const bio=appMode==='biodata',L=bio?BIODATA_TEMPLATES:RESUME_TEMPLATES;
+ const p=bio?`Design ${n} NEW, clearly different, TRENDING image-style Indian biodata page themes (decorative top row of images, coloured title bar, decorative border, deity watermark). Theme hint: ${hint||'any, be creative'}.\nReturn ONLY JSON: {"items":[{"name":"","bStyle":"squares|solid|double|dashed|dotted|ridge|groove","bColor":"#rrggbb","bWidth":8,"bBanner":"#rrggbb","bBannerFg":"#rrggbb","bHead":"#rrggbb","bText":"#rrggbb dark","bBg":"#rrggbb very light","bHeadStyle":"ital|band|plain","mS":"kalash|omflower|diya|lotus|swastik|crescent|cross|none","mM":"same options","ck":"image keyword e.g. Ganesha, Lakshmi, Durga, Shiva, Radha Krishna, Hanuman, Mosque, Christian cross","banner":"box|ribbon|line|none","ph":"right|left|top","sec":"plain|box|tint","fl":"ref|lines","watermark":true}]}`
+ :`Design ${n} NEW, clearly different, TRENDING resume template styles. Hint: ${hint||'any, be creative'}.\nReturn ONLY JSON: {"items":[{"name":"","engine":"sidebar-left|sidebar-right|split-50|timeline|bento|hero-banner|swiss|standard","accent":"#rrggbb","v":"|v-boxh|v-leftbar|v-center|v-serif|v-soft"}]}`;
+ const j=await arpAI.run(p),ids=[],keep=LS('arpana_ai_tpls2',[]);
+ (Array.isArray(j.items)?j.items:[]).slice(0,n).forEach(x=>{const id=nid(L,bio?200:300),name=String(x.name||'AI Trending').slice(0,40);let e;
+  if(bio)e={m:'b',id,T:{g:1,name,bStyle:ok(x.bStyle,BS,'squares'),bColor:hx(x.bColor,'#1d3fbf'),bWidth:Math.min(16,Math.max(3,+x.bWidth||10)),bBanner:hx(x.bBanner,'#c00000'),bBannerFg:hx(x.bBannerFg,'#ffffff'),bHead:hx(x.bHead,'#c00000'),bText:hx(x.bText,'#1e3a5f'),bBg:hx(x.bBg,'#ffffff'),bHeadStyle:ok(x.bHeadStyle,['ital','band','plain'],'ital'),mS:ok(x.mS,MOS,'kalash'),mM:ok(x.mM,MOS,'omflower'),ck:String(x.ck||'').slice(0,40),banner:ok(x.banner,['box','ribbon','line','none'],'box'),ph:ok(x.ph,['right','left','top'],'right'),sec:ok(x.sec,['plain','box','tint'],'plain'),fl:ok(x.fl,['ref','lines'],'ref'),ff:'Cambria,Georgia,serif',bWater:x.watermark===false?'':'1',bIcons:''}};
+  else e={m:'r',id,name,engine:ok(x.engine,EN,'standard'),accent:hx(x.accent,'#2563eb'),v:ok(x.v,VV,'')};
+  reg(e);keep.push(e);ids.push(id)});
+ if(!ids.length)throw new Error('AI ne template nahi diye, dobara try karo.');
+ localStorage.setItem('arpana_ai_tpls2',JSON.stringify(keep));
+ st.tpl=ids[0];currentCatFilter='trend';arpAI.fill();renderCategoryFilters();updateAll();centerActiveCard();return ids;
+}
+window.genTpl=gen;const bar=A('category-filter-bar');
+bar.insertAdjacentHTML('afterend','<div id="trend-ai" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:0 0 6px"><input id="trend-hint" placeholder="Theme likho (jaise: Lakshmi ji red gold) — khali = AI khud" style="max-width:340px"><button class="btn-pri" id="trend-go">✨ AI se 3 Trending Templates Banao</button></div><div id="trend-st" style="font-size:12px;margin-bottom:8px;min-height:14px"></div>');
+A('trend-go').onclick=async()=>{const b=A('trend-go'),s=A('trend-st');b.disabled=true;s.textContent='⏳ AI trending templates bana raha hai...';
+ try{const ids=await gen(3,A('trend-hint').value.trim());s.textContent='✅ '+ids.length+' naye template 🔥 Trending me aa gaye.'}catch(e){s.textContent='❌ '+e.message}b.disabled=false};
+A('ai-newt').onclick=async()=>{const s=A('ai-status');s.textContent='⏳ Naya trending template ban raha hai...';try{await gen(1,A('ai-prompt').value.trim());s.textContent='✅ Naya template ban gaya (🔥 Trending me bhi hai).'}catch(e){s.textContent='❌ '+e.message}};
+const _gf=getFilteredTemplatesList;
+getFilteredTemplatesList=function(){if(currentCatFilter!=='trend')return _gf();return(appMode==='resume'?RESUME_TEMPLATES:BIODATA_TEMPLATES).filter(t=>/^★/.test(t.name)||t.cat==='ai'||(appMode==='resume'&&t.cat==='mnc'))};
+const _rc=renderCategoryFilters;
+renderCategoryFilters=function(){_rc();const n=getFilteredTemplatesList.call?(()=>{const c=currentCatFilter;currentCatFilter='trend';const k=getFilteredTemplatesList().length;currentCatFilter=c;return k})():0;
+ bar.insertAdjacentHTML('afterbegin',`<div class="cat-pill ${currentCatFilter==='trend'?'active':''}" data-cat="trend">🔥 Trending (${n})</div>`)};
+/* ===== HAR SECTION KE BAGAL: ✨ AI + 🖼️ IMAGE ===== */
+const _rd=renderDynamicSectionForms;
+renderDynamicSectionForms=function(){_rd();document.querySelectorAll('.card[data-drag-key]').forEach(c=>{const k=c.dataset.dragKey,s=st.sections[k],w=c.querySelector('.card-head > div');if(!w||!s)return;
+ w.insertAdjacentHTML('afterbegin',`<button class="btn-pri" data-sai="${k}" title="AI se bharo" style="padding:3px 8px">✨</button>${s.k==='header'?'':`<button class="btn-light" data-simg="${k}" title="Image lagao" style="padding:3px 8px">🖼️</button>`}`)})};
+const sm=document.createElement('div');sm.id='sec-modal';sm.style.cssText='display:none;position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:2000;justify-content:center;align-items:flex-start;overflow:auto;padding:14px';
+sm.innerHTML=`<div style="background:#fff;border-radius:12px;max-width:480px;width:100%;padding:14px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b id="sm-t"></b><button class="btn-light" id="sm-x">✕</button></div>
+<div style="display:flex;gap:6px;margin-bottom:8px"><button class="btn-pri" id="sm-ta" style="flex:1">✨ AI se bharo</button><button class="btn-light" id="sm-ti" style="flex:1">🖼️ Image lagao</button></div>
+<div id="sm-ai" class="f-group" style="gap:8px"><label>Kya likhwana hai? (khali = behtar likh do)</label><textarea id="sm-p" placeholder="Jaise: family me 2 bhai aur 1 behan likho / experience me 3 bullets"></textarea><button class="btn-pri" id="sm-go">✨ Generate</button></div>
+<div id="sm-im" class="f-group" style="gap:8px;display:none"><label>📤 Upload</label><input type="file" id="sm-f" accept="image/*"><label>🔗 Link</label><div style="display:flex;gap:4px"><input id="sm-u" placeholder="https://..."><button class="btn-light" id="sm-ug">Lagao</button></div><label>🔍 Search (Ganesh ji, Lakshmi ji...)</label><div style="display:flex;gap:4px"><input id="sm-q"><button class="btn-light" id="sm-qg">🔍</button></div><div id="sm-r" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px"></div><label>Size</label><input type="range" id="sm-s" min="30" max="200" value="90" style="padding:0"><label>Jagah</label><select id="sm-pos"><option value="right">Right</option><option value="left">Left</option><option value="center">Beech me (upar)</option></select><button class="btn-danger" id="sm-rm">✕ Image hatao</button></div>
+<div id="sm-st" style="font-size:12px;margin-top:8px"></div></div>`;
+document.body.appendChild(sm);
+let cur='';const tab=m=>{A('sm-ai').style.display=m==='ai'?'flex':'none';A('sm-im').style.display=m==='img'?'flex':'none';A('sm-st').textContent=''};
+function open(k,m){cur=k;const s=st.sections[k];A('sm-t').textContent=s.t;A('sm-ti').style.display=s.k==='header'?'none':'';const g=s.img||{s:90,pos:'right'};A('sm-s').value=g.s;A('sm-pos').value=g.pos;tab(m);sm.style.display='flex'}
+const setImg=u=>{const s=st.sections[cur];s.img=Object.assign({s:90,pos:'right'},s.img||{},{u});updateAll()};
+A('dynamic-sections-container').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.sai)open(b.dataset.sai,'ai');else if(b.dataset.simg)open(b.dataset.simg,'img')});
+sm.addEventListener('click',e=>{const t=e.target,d=t.dataset;if(t===sm||t.id==='sm-x')sm.style.display='none';else if(t.id==='sm-ta')tab('ai');else if(t.id==='sm-ti')tab('img');
+ else if(d.hd){setImg(d.hd)}
+ else if(t.id==='sm-ug'){const u=A('sm-u').value.trim();if(/^https?:\/\//.test(u))setImg(u)}
+ else if(t.id==='sm-rm'){const s=st.sections[cur];if(s)delete s.img;updateAll()}
+ else if(t.id==='sm-qg'){const q=A('sm-q').value.trim();if(q.length<2)return;A('sm-r').innerHTML='<small style="grid-column:1/-1">⏳ Dhoondh raha hoon...</small>';
+  manyImg(dtyNorm(q)).then(r=>A('sm-r').innerHTML=r.length?r.map(x=>`<img src="${x.t}" data-hd="${x.hd}" referrerpolicy="no-referrer" style="width:100%;height:80px;object-fit:contain;border:1px solid #cbd5e1;border-radius:6px;cursor:pointer;background:#fff">`).join(''):'<small style="grid-column:1/-1">Kuch nahi mila'+(window.imgErr?' ('+E(window.imgErr)+')':'')+'. Link paste ya upload karo.</small>')}
+ else if(t.id==='sm-go'){const b=A('sm-go');b.disabled=true;A('sm-st').textContent='⏳ AI likh raha hai...';secAI(cur).then(()=>{A('sm-st').textContent='✅ Ho gaya! Form me dekho, edit bhi kar sakte ho.'}).catch(x=>A('sm-st').textContent='❌ '+x.message).finally(()=>b.disabled=false)}});
+A('sm-f').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>setImg(r.result);r.readAsDataURL(f)});
+A('sm-s').addEventListener('input',e=>{const s=st.sections[cur];if(s&&s.img){s.img.s=+e.target.value;updateAll()}});
+A('sm-pos').addEventListener('change',e=>{const s=st.sections[cur];if(s&&s.img){s.img.pos=e.target.value;updateAll()}});
+const _rs=renderSectionBody;
+renderSectionBody=function(k){const h=_rs(k),s=st.sections[k];if(!s||!s.img||!s.img.u)return h;const m=s.img;
+ return `<div style="overflow:hidden"><img src="${m.u}" referrerpolicy="no-referrer" style="height:${m.s}px;max-width:48%;object-fit:contain;${m.pos==='center'?'display:block;margin:4px auto':'float:'+m.pos+';margin:2px 8px 4px'}">${h}</div>`};
+async function secAI(k){
+ const s=st.sections[k],bio=appMode==='biodata',txt=A('sm-p').value.trim();
+ const ctx=JSON.stringify(st.secOrder.filter(x=>st.sections[x]).map(x=>{const q=st.sections[x];return{key:x,title:q.t,type:q.k,data:q.v||q.items||q.rows||q.text||(q.k==='header'?{name:q.name,role:q.role,location:q.location}:'')}})).slice(0,6000);
+ const shape={text:'{"v":"text"}',lines:'{"v":["bullet 1","bullet 2"]}',grid:'{"items":[{"l":"LABEL","v":"value"}]}',table:'{"rows":[{"course":"","school":"","year":"","marks":""}]}',dec:'{"text":""}',header:'{"role":"job title"}'}[s.k];
+ const j=await arpAI.run(`You help fill an Indian ${bio?'biodata':'resume'}.\nCurrent form data (JSON): ${ctx}\nTask: write ONLY the section "${s.t}" (key ${k}, type ${s.k}). User instruction: ${txt||'Write or improve this section professionally.'}\nNever invent personal facts (names, phone, dates, marks) that are not in the data or the instruction. Keep the same language as the data unless asked.\nReturn ONLY JSON: ${shape}`);
+ if(s.k==='text')s.v=String(j.v||'');
+ else if(s.k==='lines')s.v=(Array.isArray(j.v)?j.v:String(j.v||'').split('\n')).map(x=>'• '+String(x).replace(/^[•\-\s]+/,'')).join('\n');
+ else if(s.k==='grid'&&Array.isArray(j.items))s.items=j.items.map(x=>({l:String(x.l||''),v:String(x.v||'')}));
+ else if(s.k==='table'&&Array.isArray(j.rows))s.rows=j.rows.map(r=>({course:String(r.course||''),school:String(r.school||''),year:String(r.year||''),marks:String(r.marks||'')}));
+ else if(s.k==='dec')s.text=String(j.text||'');else if(s.k==='header'&&j.role)s.role=String(j.role);
+ renderForms();updateAll();
+}
+renderCategoryFilters();renderForms();updateAll();
+})();
+</script>
+<style id="arpana-v7-css">
+.ph-custom .photo,.ph-custom .photo-slot-box,.ph-custom .ph-x{width:var(--pw)!important;height:var(--ph)!important;border-radius:var(--pr)!important}
+</style>
+<script id="arpana-v7-js">
+(function(){
+const A=id=>document.getElementById(id),E=escapeHtml;
+const CM={course:'Qualification / Degree',school:'College / Board / School',year:'Year',marks:'Marks / Grade'};
+/* ===== table column names + declaration labels: edit ===== */
+const _rs=renderSectionBody;
+renderSectionBody=function(k){let h=_rs(k);const s=st.sections[k];if(!s)return h;
+ if(s.k==='table'&&s.cols)for(const c in CM)if(s.cols[c]&&s.cols[c]!==CM[c])h=h.replace('<th>'+CM[c]+'</th>','<th>'+E(s.cols[c])+'</th>');
+ if(s.k==='dec'&&s.lb){const l=s.lb;if(l.place)h=h.replace('<strong>Place:</strong>','<strong>'+E(l.place)+':</strong>');if(l.date)h=h.replace('<strong>Date:</strong>','<strong>'+E(l.date)+':</strong>');if(l.sig)h=h.replace('>Signature</p>','>'+E(l.sig)+'</p>');if(l.name)h=h.replace(/<p><strong>\([^<]*\)<\/strong><\/p>/,'<p><strong>'+E(l.name)+'</strong></p>')}
+ return h};
+const _rd=renderDynamicSectionForms;
+renderDynamicSectionForms=function(){_rd();document.querySelectorAll('.card[data-drag-key]').forEach(c=>{const k=c.dataset.dragKey,s=st.sections[k],b=c.querySelector('.card-body');if(!s||!b)return;let h='';
+ if(s.k==='table'){const o=s.cols||{};h=`<label style="grid-column:1/-1">Column ke naam (edit karo)</label>`+Object.keys(CM).map(x=>`<input data-ck="${k}" data-col="${x}" value="${E(o[x]||CM[x])}">`).join('')}
+ else if(s.k==='dec'){const l=s.lb||{};h=`<label style="grid-column:1/-1">Labels (edit karo)</label>`+[['place','Place'],['date','Date'],['sig','Signature'],['name','Signature ke neeche naam']].map(x=>`<input data-ck="${k}" data-lb="${x[0]}" placeholder="${x[1]}" value="${E(l[x[0]]||'')}">`).join('')}
+ if(h)b.insertAdjacentHTML('afterbegin',`<div style="grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f1f5f9;padding:6px;border-radius:6px">${h}</div>`)})};
+A('dynamic-sections-container').addEventListener('input',e=>{const d=e.target.dataset;if(!d.ck)return;const s=st.sections[d.ck];if(!s)return;
+ if(d.col)s.cols=Object.assign({},s.cols,{[d.col]:e.target.value});if(d.lb)s.lb=Object.assign({},s.lb,{[d.lb]:e.target.value});e.stopPropagation();updateAll()});
+/* ===== section add: kisi bhi jagah (upar / niche) ===== */
+const am=document.createElement('div');am.style.cssText='display:none;position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:2000;justify-content:center;align-items:flex-start;overflow:auto;padding:14px';
+am.innerHTML=`<div style="background:#fff;border-radius:12px;max-width:460px;width:100%;padding:14px;display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between"><b>➕ Naya Section Add Karo</b><button class="btn-light" id="am-x">✕</button></div>
+<label>Section ka naam</label><input id="am-t" placeholder="Jaise: Mama Details / Certifications / Kundali">
+<label>Kis type ka?</label><select id="am-k"><option value="grid">Fields (Label : Value)</option><option value="lines">Bullets (list)</option><option value="text">Paragraph</option><option value="table">Table (Qualification wala)</option></select>
+<label>Kahan lagana hai?</label><select id="am-p"></select><button class="btn-pri" id="am-go">➕ Add Karo</button></div>`;
+document.body.appendChild(am);
+function openAdd(){A('am-t').value='';A('am-k').value=appMode==='biodata'?'grid':'lines';
+ A('am-p').innerHTML='<option value="end">⬇️ Sabse neeche</option><option value="start">⬆️ Sabse upar</option>'+st.secOrder.filter(k=>st.sections[k]).map(k=>`<option value="b:${k}">⬆️ "${E(st.sections[k].t)}" ke upar</option><option value="a:${k}">⬇️ "${E(st.sections[k].t)}" ke niche</option>`).join('');
+ A('am-p').value=st.sections.dec?'b:dec':'end';am.style.display='flex'}
+$('btn-add-custom-sec').onclick=openAdd;
+am.addEventListener('click',e=>{const t=e.target;if(t===am||t.id==='am-x')am.style.display='none';else if(t.id==='am-go'){
+ const title=A('am-t').value.trim()||'New Section',key='sec_'+Date.now(),mk={grid:()=>({k:'grid',items:[{l:'Label 1',v:''},{l:'Label 2',v:''}]}),lines:()=>({k:'lines',v:'• '}),text:()=>({k:'text',v:''}),table:()=>({k:'table',rows:[{course:'',school:'',year:'',marks:''}]})};
+ st.sections[key]=Object.assign({t:title},mk[A('am-k').value](),{style:defaultStyle()});
+ const p=A('am-p').value,o=st.secOrder;let i=p==='start'?0:p==='end'?o.length:o.indexOf(p.slice(2))+(p[0]==='a'?1:0);if(i<0)i=o.length;o.splice(i,0,key);
+ am.style.display='none';renderForms();updateAll();const c=document.querySelector(`[data-drag-key="${key}"]`);if(c)c.scrollIntoView({behavior:'smooth',block:'center'})}});
+/* ===== PHOTO SIZE + shape + text ===== */
+const box=document.createElement('div');box.className='f-group f-full';box.style.cssText='background:#f1f5f9;padding:8px;border-radius:6px;gap:6px';
+box.innerHTML=`<label style="text-transform:none;display:flex;gap:6px;align-items:center;cursor:pointer;font-size:12px;color:#0f172a"><input type="checkbox" id="ps-on" style="width:auto"> 📐 Photo ka size khud set karo</label>
+<div id="ps-b" style="display:none;grid-template-columns:1fr 1fr 1fr;gap:6px"><div class="f-group"><label>Chaudai (mm)</label><input type="number" id="ps-w" min="15" max="90"></div><div class="f-group"><label>Lambai (mm)</label><input type="number" id="ps-h" min="15" max="110"></div><div class="f-group"><label>Shape</label><select id="ps-r"><option value="rect">Chaukor</option><option value="soft">Halka gol kona</option><option value="round">Gol</option></select></div>
+<div style="grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap"><button class="btn-light" data-pr="25,30">Chhota 25×30</button><button class="btn-light" data-pr="35,45">Passport 35×45</button><button class="btn-light" data-pr="45,55">Bada 45×55</button></div></div>
+<div class="f-group"><label>Photo box me kya likha dikhe (photo na ho tab)</label><input id="ps-t" placeholder="AFFIX PASSPORT SIZE PHOTO"></div>`;
+A('photo-input').closest('.f-group').after(box);
+const PS=()=>st.ps=st.ps||{on:false,w:35,h:45,r:'rect'};
+box.addEventListener('input',e=>{e.stopPropagation();const p=PS(),t=e.target.id;if(t==='ps-on')p.on=e.target.checked;else if(t==='ps-w')p.w=+e.target.value||35;else if(t==='ps-h')p.h=+e.target.value||45;else if(t==='ps-r')p.r=e.target.value;else if(t==='ps-t')st.photoText=e.target.value;updateAll()});
+box.addEventListener('click',e=>{const v=e.target.dataset.pr;if(v){const p=PS();[p.w,p.h]=v.split(',').map(Number);p.on=true;updateAll()}});
+function applyPS(){const p=st.ps,els=[A('paper'),...document.querySelectorAll('.card-preview-canvas')];
+ els.forEach(e=>{if(p&&p.on){e.classList.add('ph-custom');e.style.setProperty('--pw',p.w+'mm');e.style.setProperty('--ph',p.h+'mm');e.style.setProperty('--pr',p.r==='round'?'50%':p.r==='soft'?'10px':'3px')}else{e.classList.remove('ph-custom');['--pw','--ph','--pr'].forEach(v=>e.style.removeProperty(v))}});
+ A('ps-b').style.display=p&&p.on?'grid':'none';if(!box.contains(document.activeElement)){const q=PS();A('ps-on').checked=!!q.on;A('ps-w').value=q.w;A('ps-h').value=q.h;A('ps-r').value=q.r;A('ps-t').value=st.photoText||''}}
+const _b=buildFullDocumentHtml;
+buildFullDocumentHtml=function(id){let h=_b(id);if(st.photoText)h=h.replace(/AFFIX<br>PASSPORT SIZE<br>PHOTO|AFFIX<br>PHOTO|PROFILE<br>PHOTO/g,E(st.photoText).replace(/\n/g,'<br>'));return h};
+const _u=updateAll;updateAll=function(){_u();applyPS()};
+/* mode badalne par photo size aur margin yaad rahe */
+const _sm=switchMode;switchMode=function(m){const k={ps:st.ps,cm:st.cm,marginClass:st.marginClass,photoText:st.photoText};_sm(m);Object.keys(k).forEach(x=>{if(k[x]!=null)st[x]=k[x]});renderForms();updateAll()};
+renderForms();updateAll();
+})();
+</script>
+<style id="arpana-v8-css">@media print{.ai-tpl-blk{display:none!important}}.ai-tpl-blk.in-prev{flex-shrink:0;margin:0;border-radius:0 0 12px 12px}</style>
+<script id="arpana-v8-js">
+(function(){
+const A=id=>document.getElementById(id);
+/* ===== Preview fit: kabhi bhi 100% par atke nahi, kinara na kate ===== */
+let lastAuto=1;
+autoFitPaper=function(){const c=A('preview-wrap');if(!c)return;const vw=document.documentElement.clientWidth||innerWidth,w=Math.min(c.clientWidth||vw,vw);if(!w)return;const m=innerWidth<=860;
+ currentZoom=lastAuto=Math.min(m?1:1.3,Math.max(.3,(w-(m?12:40))/794));applyZoom()};
+A('zoom-fit').onclick=()=>autoFitPaper();
+if(window.ResizeObserver)new ResizeObserver(()=>{if(Math.abs(currentZoom-lastAuto)<.001)autoFitPaper()}).observe(A('preview-wrap'));
+/* ===== AI template generate: form ke neeche aur preview ke neeche ===== */
+function blk(cls,toPrev){
+ const d=document.createElement('div');d.className='card ai-tpl-blk '+cls;d.style.margin='12px 0';
+ d.innerHTML=`<div class="card-head">✨ AI se Template Generate Karo</div><div class="card-body"><div class="f-group f-full"><label>Kaisa template chahiye? (khali = AI khud)</label><input data-h placeholder="Jaise: Lakshmi ji, red gold, double border"></div><div class="f-group f-full" style="flex-direction:row;gap:6px"><button class="btn-pri" data-n="1" style="flex:1;white-space:normal">✨ Naya Template (1)</button><button class="btn-dark" data-n="3" style="flex:1;white-space:normal">🔥 3 Trending Templates</button></div><div class="f-group f-full" data-s style="font-size:12px;min-height:14px"></div></div>`;
+ d.addEventListener('input',e=>e.stopPropagation());
+ d.addEventListener('click',async e=>{const n=+e.target.dataset.n;if(!n||!window.genTpl)return;const b=e.target,s=d.querySelector('[data-s]');b.disabled=true;s.textContent='⏳ AI template bana raha hai...';
+  try{await genTpl(n,d.querySelector('[data-h]').value.trim());s.textContent='✅ Ho gaya: '+n+' naya template (🔥 Trending me bhi hai).';if(toPrev&&innerWidth<=860)setMobileView('preview')}catch(x){s.textContent='❌ '+x.message}b.disabled=false});
+ return d}
+A('form-scroll').appendChild(blk('',true));
+document.querySelector('.preview-panel-fixed').appendChild(blk('in-prev',false));
+autoFitPaper();
+})();
+</script>
+</body>
+</html>
