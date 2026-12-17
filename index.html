@@ -715,12 +715,27 @@ li { font-size: 10.5px; line-height: 1.45; color: #334155; margin-bottom: 2px; }
 window.addEventListener('load',function(){setTimeout(function(){var m=[],d=document,g=function(i){return d.getElementById(i)};
 if(!window.BT)m.push('naye templates (add-on 1)');
 if(typeof BIODATA_TEMPLATES==='undefined'||BIODATA_TEMPLATES.length<93)m.push('48 naye biodata');
-if(!g('ai-card'))m.push('AI + Settings');if(!g('dty-card'))m.push('Deity Images');if(!g('trend-go'))m.push('AI Trending + Section AI');if(!g('ps-on'))m.push('Photo size + Add section');if(!d.querySelector('.ai-tpl-blk'))m.push('AI template block');if(!g('tt-save'))m.push('Save/Export templates + model list');if(!g('cm-reset'))m.push('Custom margin');if(!d.querySelector('.mob-only'))m.push('Mobile + Auto date');
+if(!g('ai-card'))m.push('AI + Settings');if(!g('dty-card'))m.push('Deity Images');if(!g('trend-go'))m.push('AI Trending + Section AI');if(!g('ps-on'))m.push('Photo size + Add section');if(!d.querySelector('.ai-tpl-blk'))m.push('AI template block');if(!window.genMarriage)m.push('Shaadi modern templates');if(!g('tt-save'))m.push('Save/Export templates + model list');if(!g('cm-reset'))m.push('Custom margin');if(!d.querySelector('.mob-only'))m.push('Mobile + Auto date');
 if(!m.length&&!errs.length)return;var b=d.createElement('div');
 b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#b91c1c;color:#fff;padding:10px 14px;font:13px/1.4 sans-serif';
 b.innerHTML='\u26a0\ufe0f <b>File poori load nahi hui.</b> '+(m.length?'Missing: '+m.join(', ')+'. ':'')+(errs.length?'JS error: '+errs[0]+'. ':'')+'Poori file (aakhir me &lt;/html&gt; tak) dobara upload/copy karo. <span style="float:right;cursor:pointer" onclick="this.parentNode.remove()">\u2715</span>';
 d.body.appendChild(b)},900)})})();
 </script>
+<style id="arpana-v11-css">
+@media(min-width:861px){
+ .ai-tpl-blk.in-prev{border-radius:0;margin:0;border-width:1px 0 0;box-shadow:none}
+ .ai-tpl-blk.in-prev .card-head{display:none}
+ .ai-tpl-blk.in-prev .card-body{display:flex;flex-wrap:nowrap;gap:6px;padding:6px 10px;align-items:center}
+ .ai-tpl-blk.in-prev .card-body>.f-group{margin:0;gap:0}
+ .ai-tpl-blk.in-prev .card-body>.f-group:first-child{flex:1 1 auto;min-width:0}
+ .ai-tpl-blk.in-prev label{display:none}
+ .ai-tpl-blk.in-prev input{padding:7px 10px}
+ .ai-tpl-blk.in-prev .card-body>.f-group:nth-child(2){flex:0 0 auto}
+ .ai-tpl-blk.in-prev button{padding:7px 10px;white-space:nowrap!important;flex:none!important;min-height:0}
+ .ai-tpl-blk.in-prev [data-s]{flex:0 1 190px!important;min-height:0!important;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
 </head>
 <body class="view-form">
 
@@ -2338,7 +2353,7 @@ const _u=updateAll;updateAll=function(){_u();ext.style.display=st.bio&&st.bio.g&
 
 const _b=buildFullDocumentHtml;
 buildFullDocumentHtml=function(id){
- if(appMode==='biodata'){const T=BT[id];return T&&T.g?bio2(id):_b(id)}
+ if(appMode==='biodata'){const T=BT[id];return T&&T.g?bio2(id):(T&&T.s3&&window.bio3?window.bio3(id):_b(id))}
  let h=_b(id);const t=RESUME_TEMPLATES.find(x=>x.id===id);
  return t&&t.v?h.replace('class="acc"',`class="acc ${t.v}"`):h;
 };
@@ -2358,15 +2373,15 @@ const A=id=>document.getElementById(id),E=escapeHtml,BT=window.BT,fs=A('form-scr
 const ARTS=[['Kalash','Om symbol','Ganesha'],['Diya','Swastika','Lakshmi'],['Diya','Lotus','Om symbol'],['Crescent and star','Bismillah calligraphy','Mosque'],['Khanda','Ik Onkar','Golden Temple'],['Rose flower','Wedding rings','Flower border'],[],['Flower','Rangoli','Flower'],['Lotus','Lotus','Lotus flower'],[],['Peacock feather','Diya','Peacock'],['Kalash','Swastika','Lakshmi'],['Mandala','Om symbol','Mandala'],['Dove','Christian cross','Dove'],['Diya','Swastika','Ganesha'],[],[],['Diya','Om symbol','Durga'],['Diya','Swastika','Radha Krishna'],['Diya','Om symbol','Shiva']];
 const KW={};ARTS.forEach((a,i)=>KW[126+i]=a);window.KW=KW;
 const PRE=['Ganesha','Lakshmi','Saraswati','Durga','Shiva','Krishna','Radha Krishna','Hanuman','Ram Sita','Diya','Kalash','Om symbol','Swastika','Lotus','Rangoli','Peacock','Mandala','Ik Onkar','Khanda','Crescent and star','Bismillah calligraphy','Christian cross','Dove','Rose flower','Wedding rings','Flower border'];
-const AC=LS('arpana_art_cache',{}),REQ={},pend={};let tm;
+const AC=LS('arpana_art_cache2',{}),REQ={},pend={};let tm;
 const sched=()=>{clearTimeout(tm);tm=setTimeout(()=>updateAll(),250)};
 function find(kw){
  if(!kw)return Promise.resolve([]);if(AC[kw])return Promise.resolve(AC[kw]);if(pend[kw])return pend[kw];
  return pend[kw]=(async()=>{const out=[];
   for(const f of ['drawing','bitmap']){if(out.length>=4)break;
-   try{const r=await fetch('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=10&prop=imageinfo&iiprop=url|mime&iiurlwidth=320&gsrsearch='+encodeURIComponent(kw+' filetype:'+f));
-    const d=await r.json();Object.values((d.query||{}).pages||{}).sort((a,b)=>a.index-b.index).forEach(p=>{const i=(p.imageinfo||[])[0];if(i&&/image\/(png|svg|jpeg)/.test(i.mime)&&!out.includes(i.thumburl||i.url))out.push(i.thumburl||i.url)});}catch(e){}}
-  if(!out.length&&window.manyImg){try{(await manyImg(kw)).slice(0,8).forEach(x=>out.push(x.t))}catch(e){}}if(out.length){AC[kw]=out.slice(0,8);SV('arpana_art_cache',AC)}delete pend[kw];return out})();
+   try{const r=await fetch('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=10&prop=imageinfo&iiprop=url|mime&iiurlwidth=320&gsrsearch='+encodeURIComponent(kw+' -engraving -lithograph -book -stamp filetype:'+f));
+    const d=await r.json();Object.values((d.query||{}).pages||{}).sort((a,b)=>a.index-b.index).forEach(p=>{const i=(p.imageinfo||[])[0];if(i&&/image\/(png|svg)/.test(i.mime)&&!out.includes(i.thumburl||i.url))out.push(i.thumburl||i.url)});}catch(e){}}
+  if(!out.length&&window.manyImg){try{(await manyImg(kw)).slice(0,8).forEach(x=>out.push(x.t))}catch(e){}}if(out.length){AC[kw]=out.slice(0,8);SV('arpana_art_cache2',AC)}delete pend[kw];return out})();
 }
 const need=kw=>{if(!kw||AC[kw]||REQ[kw])return;REQ[kw]=1;find(kw).then(sched)},pick=kw=>(AC[kw]||[])[0]||'';window.artNeed=need;window.artPick=pick;
 window.artRow=function(T,id){
@@ -2464,7 +2479,7 @@ function mkPrompt(u,ch,sample,again){
  const bio=appMode==='biodata',L=bio?BIODATA_TEMPLATES:RESUME_TEMPLATES;
  const sch=bio?'{"template_id":0,"template_reason":"","docTitle":"BIO-DATA","auspicious":"|| Shree Ganeshay Namah ||","personal":[{"l":"NAME","v":""},{"l":"DATE OF BIRTH","v":""},{"l":"HEIGHT","v":""},{"l":"COMPLEXION","v":""},{"l":"EDUCATION","v":""},{"l":"HOBBIES","v":""}],"address":[{"l":"PERMANENT ADDRESS","v":""}],"contact":[{"l":"MOBILE","v":""}],"other":[{"l":"LABEL","v":""}],"edu":[{"course":"","school":"","year":"","marks":""}],"family":[{"l":"FATHER\'S NAME & OCC.","v":""},{"l":"MOTHER\'S NAME & OCC.","v":""}],"declaration":{"text":"","place":"","date":""}}'
  :'{"template_id":0,"template_reason":"","docTitle":"RESUME","head":{"name":"","role":"","email":"","phone":"","location":""},"summary":"2-3 sentences","exp":["bullet strings"],"edu":[{"course":"","school":"","year":"","marks":""}],"skills":["..."],"strengths":["..."],"personal":[{"l":"Label","v":"Value"}],"declaration":{"text":"","place":"","date":""}}';
- return `You are a ${bio?'Indian biodata (job/marriage)':'professional resume'} writer.\nReturn ONLY one valid JSON object, no markdown.\nWrite in the language the user asks for.\n${sample?'For details not given, fill realistic SAMPLE values.':'NEVER invent personal facts the user did not give (names, phone, email, DOB, addresses, marks); use "" for those.'}\nUse **text** for bold where useful.${again?'\nWrite a fresh alternative wording.':''}\n${ch==='auto'?'Pick the best template_id from:\n'+L.map(t=>t.id+': '+t.name+' ('+t.meta+')').join('\n'):'Set template_id to '+(ch==='keep'?st.tpl:ch)+'.'}\nJSON shape:\n${sch}\n\nUser request:\n${u}`;
+ return `You are a ${bio?'Indian biodata (job/marriage)':'professional resume'} writer.\nReturn ONLY one valid JSON object, no markdown.\nWrite in the language the user asks for. For marriage biodata in Hindi use labels like नाम, पिता का नाम, माता का नाम, जन्म तिथि, उम्र, ऊंचाई, शिक्षा, व्यवसाय, गोत्र and also add "expect":"marriage expectation text" and "features":["short trait","short trait"] to the JSON.\n${sample?'For details not given, fill realistic SAMPLE values.':'NEVER invent personal facts the user did not give (names, phone, email, DOB, addresses, marks); use "" for those.'}\nUse **text** for bold where useful.${again?'\nWrite a fresh alternative wording.':''}\n${ch==='auto'?'Pick the best template_id from:\n'+L.map(t=>t.id+': '+t.name+' ('+t.meta+')').join('\n'):'Set template_id to '+(ch==='keep'?st.tpl:ch)+'.'}\nJSON shape:\n${sch}\n\nUser request:\n${u}`;
 }
 function apply(j,ch){
  const S=st.sections;if(typeof j.docTitle==='string')st.docTitle=j.docTitle;
@@ -2474,7 +2489,7 @@ function apply(j,ch){
  else['personal','address','contact','other','family'].forEach(k=>{const g=grid(j[k]);if(S[k]&&g)S[k].items=g});
  if(S.edu&&Array.isArray(j.edu))S.edu.rows=j.edu.map(r=>({course:String(r.course||''),school:String(r.school||''),year:String(r.year||''),marks:String(r.marks||'')}));
  if(S.dec&&j.declaration)['text','place','date'].forEach(k=>{if(typeof j.declaration[k]==='string')S.dec[k]=j.declaration[k]});
- const L=appMode==='resume'?RESUME_TEMPLATES:BIODATA_TEMPLATES;let t=null;
+ if(appMode==='biodata'){if(S.expect&&j.expect!=null)S.expect.v=String(j.expect);if(S.feat&&j.features!=null)S.feat.v=bullets(j.features)}const L=appMode==='resume'?RESUME_TEMPLATES:BIODATA_TEMPLATES;let t=null;
  if(ch==='auto')t=parseInt(j.template_id,10);else if(ch!=='keep')t=parseInt(ch,10);
  if(t&&L.some(x=>x.id===t))st.tpl=t;
 }
@@ -2552,21 +2567,21 @@ window.dtyNorm=norm;const CH=['Ganesh ji','Lakshmi ji','Saraswati','Durga Maa','
 const mem={};
 const TF=(u,ms=9000)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(u,{signal:c.signal}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).finally(()=>clearTimeout(t))};
 const em=e=>e.name==='AbortError'?'timeout':e.message;
-async function wk(q){
+async function wk(q,jp){
  const base='https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=30&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=330&gsrsearch=',out=[],seen={};
- for(const q2 of [q+' filetype:bitmap',q+' filetype:drawing',q]){
+ for(const q2 of [q+' clipart png -engraving -lithograph -book -stamp',q+' filetype:drawing -engraving',q+' png']){
   if(out.length>=12)break;
   const d=await TF(base+encodeURIComponent(q2));
   Object.values((d.query||{}).pages||{}).sort((a,b)=>a.index-b.index).forEach(p=>{const i=(p.imageinfo||[])[0];
-   if(!i||!/image\/(png|svg|jpeg)/.test(i.mime)||i.width<400||seen[i.url])return;seen[i.url]=1;
+   if(!i||!(/image\/(png|svg)/.test(i.mime)||(jp&&/jpeg/.test(i.mime)))||i.width<400||seen[i.url])return;seen[i.url]=1;
    const t=i.thumburl||i.url,hd=(/svg/.test(i.mime)||i.width>960)?t.replace(/\/\d+px-/,'/960px-'):i.url;out.push({t,hd})});
  }
  return out;
 }
-async function ov(q){const d=await TF('https://api.openverse.org/v1/images/?page_size=20&q='+encodeURIComponent(q));return (d.results||[]).filter(x=>x.url&&x.thumbnail).map(x=>({t:x.thumbnail,hd:x.url}))}
+async function ov(q){const u='https://api.openverse.org/v1/images/?page_size=20&q='+encodeURIComponent(q),g=x=>TF(x).then(d=>(d.results||[]).filter(y=>y.url&&y.thumbnail).map(y=>({t:y.thumbnail,hd:y.url})));let r=await g(u+'&extension=png&category=illustration').catch(()=>[]);return r.length?r:g(u)}
 async function many(kw){
  if(mem[kw])return mem[kw];const er=[];let r=[];
- try{r=await wk(kw)}catch(e){er.push('Wikimedia: '+em(e))}
+ try{r=await wk(kw);if(r.length<4)r=r.concat(await wk(kw,1))}catch(e){er.push('Wikimedia: '+em(e))}
  if(r.length<8){try{r=r.concat(await ov(kw))}catch(e){er.push('Openverse: '+em(e))}}
  const seen={};r=r.filter(x=>!seen[x.hd]&&(seen[x.hd]=1)).slice(0,20);
  window.imgErr=r.length?'':er.join(' | ');if(r.length)mem[kw]=r;return r;
@@ -2694,9 +2709,9 @@ const hx=(v,d)=>/^#[0-9a-f]{6}$/i.test(v)?v:d,ok=(v,a,d)=>a.includes(v)?v:d,nid=
 const saved=LS('arpana_ai_tpls2',[]);
 function reg(e){if(e.m==='b'){BT[e.id]=e.T;BIODATA_TEMPLATES.push({id:e.id,name:e.T.name,cat:'ai',meta:'✨ AI • Trending image style',cls:''})}else RESUME_TEMPLATES.push({id:e.id,name:e.name,cat:'ai',meta:'✨ AI • Trending style',engine:e.engine,accent:e.accent,v:e.v})}
 saved.forEach(reg);
-async function gen(n,hint){
+async function gen(n,hint){if(appMode==='biodata'&&window.genMarriage&&/marriage|shadi|shaadi|vivah|wedding|bride|groom|dulha|dulhan|शादी|विवाह/i.test(hint||''))return genMarriage(n,hint);
  const bio=appMode==='biodata',L=bio?BIODATA_TEMPLATES:RESUME_TEMPLATES;
- const p=bio?`Design ${n} NEW, clearly different, TRENDING image-style Indian biodata page themes (decorative top row of images, coloured title bar, decorative border, deity watermark). Theme hint: ${hint||'any, be creative'}.\nReturn ONLY JSON: {"items":[{"name":"","bStyle":"squares|solid|double|dashed|dotted|ridge|groove","bColor":"#rrggbb","bWidth":8,"bBanner":"#rrggbb","bBannerFg":"#rrggbb","bHead":"#rrggbb","bText":"#rrggbb dark","bBg":"#rrggbb very light","bHeadStyle":"ital|band|plain","mS":"kalash|omflower|diya|lotus|swastik|crescent|cross|none","mM":"same options","ck":"image keyword e.g. Ganesha, Lakshmi, Durga, Shiva, Radha Krishna, Hanuman, Mosque, Christian cross","banner":"box|ribbon|line|none","ph":"right|left|top","sec":"plain|box|tint","fl":"ref|lines","watermark":true}]}`
+ const p=bio?`Design ${n} NEW, clearly different, TRENDING image-style Indian biodata page themes (decorative top row of images, coloured title bar, decorative border, deity watermark). Theme hint: ${hint||'any, be creative'}.\nReturn ONLY JSON: {"items":[{"name":"","bStyle":"squares|solid|double|dashed|dotted|ridge|groove","bColor":"#rrggbb","bWidth":8,"bBanner":"#rrggbb","bBannerFg":"#rrggbb","bHead":"#rrggbb","bText":"#rrggbb dark","bBg":"#rrggbb very light","bHeadStyle":"ital|band|plain","mS":"kalash|omflower|diya|lotus|swastik|crescent|cross|none","mM":"same options","ck":"clean PNG clipart keyword, name only, e.g. Ganesha, Lakshmi, Durga, Shiva, Radha Krishna, Hanuman, Mosque, Christian cross","banner":"box|ribbon|line|none","ph":"right|left|top","sec":"plain|box|tint","fl":"ref|lines","watermark":true}]}`
  :`Design ${n} NEW, clearly different, TRENDING resume template styles. Hint: ${hint||'any, be creative'}.\nReturn ONLY JSON: {"items":[{"name":"","engine":"sidebar-left|sidebar-right|split-50|timeline|bento|hero-banner|swiss|standard","accent":"#rrggbb","v":"|v-boxh|v-leftbar|v-center|v-serif|v-soft"}]}`;
  const j=await arpAI.run(p),ids=[],keep=LS('arpana_ai_tpls2',[]);
  (Array.isArray(j.items)?j.items:[]).slice(0,n).forEach(x=>{const id=nid(L,bio?200:300),name=String(x.name||'AI Trending').slice(0,40);let e;
@@ -2953,6 +2968,97 @@ renderDynamicSectionForms=function(){_rd();
   if(OPEN.has(k))c.classList.add('fmt-open')})};
 document.getElementById('dynamic-sections-container').addEventListener('click',e=>{const b=e.target.closest('[data-sty]');if(!b)return;const c=b.closest('.card'),k=b.dataset.sty;c.classList.toggle('fmt-open');c.classList.contains('fmt-open')?OPEN.add(k):OPEN.delete(k)});
 renderForms();
+})();
+</script>
+<style id="arpana-v12-css">
+.bio3-root .b3-title{font-size:64px;font-weight:800;text-align:center;line-height:1.15;margin:0}
+.bio3-root .b3-pill{display:inline-block;color:#fff;font-weight:800;font-size:19px;padding:3px 20px;border-radius:999px;margin:14px 0 8px}
+.bio3-root .biodata-grid{grid-template-columns:168px 14px 1fr;font-size:17.5px;row-gap:4px;margin-bottom:6px}
+.bio3-root .biodata-label{text-transform:none;font-weight:600;color:var(--t)}
+.bio3-root .biodata-colon,.bio3-root .biodata-val{font-weight:700;color:var(--t)}
+.bio3-root .biodata-colon{text-align:left}
+.bio3-root p{font-size:17px;color:var(--t);font-weight:700}
+.bio3-root ul{list-style:none;padding:0}
+.bio3-root li{font-size:17px;font-weight:700;color:var(--t)}
+.bio3-root li::before{content:"✓ ";color:var(--p);font-weight:900}
+.bio3-root .edu-table td{font-size:13px;color:var(--t)}
+.bio3-root .edu-table th{background:var(--p);color:#fff;border-color:var(--p)}
+</style>
+<script id="arpana-v12-js">
+(function(){
+const BT=window.BT,E=escapeHtml,A=id=>document.getElementById(id),LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const FF="'Mukta','Hind','Noto Sans Devanagari','Nirmala UI','Mangal','Segoe UI',sans-serif";
+/* ===== art (SVG) ===== */
+const S=(x,vb='0 0 100 100')=>`<svg viewBox="${vb}" style="width:100%;height:100%;overflow:visible" xmlns="http://www.w3.org/2000/svg">${x}</svg>`;
+const R=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle r="20" fill="${c}"/><path d="M0-13C11-13 15-2 8 5 2 11-8 9-9 1-10-6-3-9 2-7 7-5 7 1 3 2" fill="none" stroke="#0004" stroke-width="2.4" stroke-linecap="round"/><circle r="20" fill="none" stroke="#0003" stroke-width="2"/></g>`;
+const LF=(x,y,r,c)=>`<ellipse cx="${x}" cy="${y}" rx="8" ry="22" fill="${c||'#2e7d32'}" transform="rotate(${r} ${x} ${y})"/>`;
+const BQ=c=>S(LF(60,70,-50)+LF(200,70,50)+LF(70,100,-75)+LF(190,100,75)+'<path d="M70 175H190L132 252Z" fill="#fff" stroke="#e5e7eb"/><path d="M100 178l32 22 32-22" fill="none" stroke="#c62828" stroke-width="8"/>'+R(100,115,1.35,c)+R(160,105,1.35,c)+R(130,150,1.25,c)+R(80,155,1.1,c)+R(180,150,1.1,c),'0 0 260 260');
+const CP=c=>S(`<g fill="${c}"><circle cx="190" cy="62" r="55"/><circle cx="135" cy="95" r="44"/><circle cx="240" cy="98" r="44"/><circle cx="188" cy="115" r="48"/><path d="M180 150h22v95h-22z"/><path d="M0 248Q150 226 300 248V270H0Z"/><circle cx="150" cy="196" r="9"/><path d="M138 210q12-6 24 0v38h-24z"/><circle cx="222" cy="196" r="9"/><path d="M222 208l-17 40h34z"/></g><path d="M262 40c-8-9-20 2-10 12l10 9 10-9c10-10-2-21-10-12z" fill="#e53935"/><path d="M40 180c-6-7-15 1-8 9l8 7 8-7c7-8-2-16-8-9z" fill="#e53935"/>`,'0 0 300 270');
+const BN=()=>S('<circle cx="190" cy="120" r="70" fill="#ffb74d" opacity=".75"/><path d="M0 235Q120 215 300 235V270H0Z" fill="#33691e" opacity=".8"/><g fill="#1b1b1b"><rect x="95" y="178" width="130" height="8" rx="3"/><rect x="100" y="150" width="120" height="7" rx="3"/><rect x="108" y="186" width="6" height="45"/><rect x="206" y="186" width="6" height="45"/><circle cx="145" cy="150" r="9"/><path d="M134 160q11-6 22 0v22h-22z"/><circle cx="180" cy="150" r="9"/><path d="M168 160q12-6 24 0v22h-24z"/></g>','0 0 300 270');
+const RG=()=>S('<circle cx="105" cy="130" r="46" fill="none" stroke="#d4a017" stroke-width="12"/><circle cx="165" cy="130" r="46" fill="none" stroke="#f0c040" stroke-width="12"/><circle cx="105" cy="130" r="46" fill="none" stroke="#fff6" stroke-width="3" stroke-dasharray="40 250"/>','0 0 270 260');
+const AB=(css,w,h,x)=>`<div style="position:absolute;${css};width:${w}px;height:${h}px">${x}</div>`;
+const CR={
+ wave:c=>[AB('left:0;top:0',300,130,S(`<path d="M0 0H300C210 22 170 70 0 128Z" fill="${c}" opacity=".9"/><path d="M0 0H190C130 18 80 45 0 78Z" fill="#fff" opacity=".35"/>`,'0 0 300 130')),AB('right:0;bottom:0',260,300,S(`<path d="M260 0C250 120 160 200 0 300H260Z" fill="${c}" opacity=".85"/>`,'0 0 260 300'))],
+ floral:c=>[AB('left:-10px;top:-10px',250,210,S(LF(40,60,-30)+LF(110,40,30)+LF(60,120,-70)+R(55,50,1.5,c)+R(120,35,1.2,c)+R(40,115,1.2,c)+R(95,90,1,'#f48fb1'),'0 0 250 210'))],
+ leaves:c=>[AB('left:-20px;top:-20px',230,230,S(LF(40,70,-20,c)+LF(80,40,40,c)+LF(60,120,-60,c)+LF(120,70,70,c)+LF(30,140,-80,c),'0 0 230 230')),AB('right:-20px;top:300px',150,260,S(LF(110,60,20,c)+LF(80,130,-40,c)+LF(120,190,30,c)+LF(60,220,-50,c),'0 0 150 260'))],
+ ornate:()=>[[0,0],[1,0],[0,1],[1,1]].map(([x,y])=>`<div style="position:absolute;${x?'right':'left'}:8px;${y?'bottom':'top'}:8px;width:110px;height:110px;transform:scale(${x?-1:1},${y?-1:1})">${S('<path d="M4 96C4 40 40 4 96 4M16 80C16 46 46 16 80 16" fill="none" stroke="#c9a227" stroke-width="3.5"/><circle cx="96" cy="6" r="5" fill="#c9a227"/><circle cx="6" cy="96" r="5" fill="#c9a227"/><circle cx="24" cy="24" r="7" fill="#c9a227"/>')}</div>`),
+ clouds:()=>[AB('left:0;top:0',794,150,S('<ellipse cx="120" cy="30" rx="130" ry="50" fill="#fff" opacity=".85"/><ellipse cx="640" cy="20" rx="150" ry="55" fill="#fff" opacity=".8"/><ellipse cx="400" cy="10" rx="120" ry="35" fill="#fff" opacity=".7"/>','0 0 794 150'))]};
+const BO={bouquet:(T)=>BQ(T.rc||'#d32f2f'),couple:T=>CP(T.bHead),bench:BN,rings:RG};
+/* ===== Hindi sample data (reference jaisa) ===== */
+const HIS=()=>({personal:{t:'व्यक्तिगत जानकारी :',k:'grid',items:[['नाम','अभिषेक कुमार'],['पिता का नाम','रामेश्वर प्रसाद'],['माता का नाम','सुनीता देवी'],['जन्म तिथि','15-08-1998'],['उम्र','27 वर्ष'],['ऊंचाई','5 फीट 8 इंच'],['शिक्षा','B.Sc.'],['व्यवसाय','निजी कार्य'],['गोत्र','कश्यप']].map(x=>({l:x[0],v:x[1]})),style:defaultStyle()},
+ address:{t:'पारिवारिक जानकारी :',k:'grid',items:[{l:'स्थायी पता',v:'बियावानी, बिहार शरीफ, नालंदा (बिहार)'},{l:'मोबाइल',v:'9876543210'}],style:defaultStyle()},
+ expect:{t:'वैवाहिक अपेक्षा :',k:'text',v:'सुशिक्षित, संस्कारी एवं सुसंस्कृत परिवार की कन्या चाहिए।',style:defaultStyle()},
+ feat:{t:'विशेषताएँ :',k:'lines',v:'• सरल स्वभाव\n• मेहनती एवं जिम्मेदार\n• परिवार से प्रेम करने वाले',style:defaultStyle()}});
+const HIO=['personal','address','expect','feat'];
+const dflt=()=>st.secOrder.join()==='personal,address,contact,other,edu,family,dec'&&st.sections.personal&&st.sections.personal.items[0]&&st.sections.personal.items[0].v==='Abhishek Kumar'&&!st.hiDone;
+function toHindi(){Object.keys(st.sections).forEach(k=>delete st.sections[k]);Object.assign(st.sections,HIS());st.secOrder=HIO.slice();st.docTitle='बायोडाटा';st.auspicious='॥ श्री गणेशाय नमः ॥';st.hiDone=true}
+/* ===== renderer ===== */
+function bio3(id){
+ const T=(id===st.tpl&&st.bio)?st.bio:BT[id],D=dflt(),bs=st.sections,bo=st.secOrder,p=T.bBanner,W=+T.bWidth||0;
+ if(D){st.sections=HIS();st.secOrder=HIO}
+ try{
+  const keys=st.secOrder.filter(k=>st.sections[k]),ttl=D?'बायोडाटा':st.docTitle,aus=D?'॥ श्री गणेशाय नमः ॥':st.auspicious;
+  const rd=(ttl||'').trim();
+  const img=()=>{const r=T.frame==='round'?'border-radius:50%;':'border-radius:8px;';return st.photo?`<img class="ph-x" src="${st.photo}" style="width:226px;height:266px;object-fit:cover;display:block;${r}">`:`<div class="photo-slot-box" style="width:226px;height:266px;${r}"><span>फोटो<br>यहाँ लगाएँ</span></div>`};
+  const ph=st.photoMode==='none'?'':(T.frame==='gold'||T.frame==='rose')?`<div style="flex:none;padding:9px;background:linear-gradient(135deg,#f9e79f,#b8860b 45%,#f9e79f 70%,#9a7209);border-radius:14px;box-shadow:0 3px 8px rgba(0,0,0,.25);position:relative"><div style="border:3px solid #fff3c4;border-radius:8px;overflow:hidden">${img()}</div>${T.frame==='rose'?`<div style="position:absolute;right:-16px;bottom:-16px;width:56px;height:56px">${S(R(50,50,2,'#e53970'))}</div>`:''}</div>`:T.frame==='round'?`<div style="flex:none;border:6px solid ${p};border-radius:50%;box-shadow:0 3px 8px rgba(0,0,0,.2)">${img()}</div>`:`<div style="flex:none;border:4px solid ${p};border-radius:14px;overflow:hidden;box-shadow:0 3px 8px rgba(0,0,0,.2)">${img()}</div>`;
+  const sec=k=>{const s=st.sections[k],h=renderSectionBody(k);
+   return s.k==='text'?`<div style="border:2px solid ${p};border-radius:16px;background:rgba(255,255,255,.7);padding:4px 14px 8px;margin:12px 0"><div style="font-weight:800;color:${p};text-align:center;font-size:19px">${E(s.t)}</div><div style="text-align:center">${h}</div></div>`:`<section><div class="b3-pill" style="background:${p}">${E(s.t)}</div>${h}</section>`};
+  const bt=(BO[T.bottom]||(()=>''))(T),tag=T.tag?`<div style="font-size:26px;font-weight:800;font-style:italic;color:${T.bHead};text-align:center;line-height:1.25;margin-bottom:6px;max-width:250px">${E(T.tag)}</div>`:'';
+  const dg=st.enableDongle?`<div class="tracking-dongle-block"><span>${E(st.dongleTrack||'')}</span><span>${E(st.dongleNote||'')}</span></div>`:'';
+  return `<div class="bio3-root" style="--p:${p};--t:${T.bText};position:relative;min-height:1123px;box-sizing:border-box;overflow:hidden;padding:var(--mt,26px) var(--mr,30px) var(--mb,26px) var(--ml,30px);background:linear-gradient(160deg,${T.bBg},${T.bg2||T.bBg});color:${T.bText};font-family:${FF};${W>0?`border:${W}px ${T.bStyle==='squares'?'solid':T.bStyle} ${T.bColor};`:''}">${((CR[T.corner]||(()=>[]))(p)).join('')}<div style="position:absolute;right:6px;bottom:6px;width:300px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end">${tag}<div style="width:290px;height:${T.bottom==='bouquet'?260:240}px">${bt}</div></div><div style="position:relative">${aus?`<div style="text-align:center;font-weight:800;font-size:16px;color:${T.bHead}">${E(aus)}</div>`:''}${rd?`<div class="b3-title" style="color:${T.bHead}">${E(rd)}</div><svg viewBox="0 0 120 12" width="120" style="display:block;margin:0 auto 6px"><path d="M0 6H46M74 6H120" stroke="${T.bHead}" stroke-width="2"/><path d="M60 0l6 6-6 6-6-6z" fill="${T.bHead}"/></svg>`:''}<div style="display:flex;gap:16px;align-items:flex-start"><div style="flex:1;min-width:0">${keys.length?sec(keys[0]):''}</div>${ph}</div><div style="width:68%">${keys.slice(1).map(sec).join('')}</div>${dg}</div></div>`;
+ }finally{st.sections=bs;st.secOrder=bo}
+}
+/* ===== 12 ready templates (ids 600-611) ===== */
+const HX=(v,d)=>/^#[0-9a-f]{6}$/i.test(v)?v:d,OK=(v,a,d)=>a.includes(v)?v:d,CRN=['wave','floral','leaves','ornate','clouds','none'],BOT=['bouquet','couple','bench','rings','none'],FR=['rect','gold','round','rose'];
+function mk3(x){const pill=HX(x.pill,'#1d4ed8');return{s3:1,name:String(x.name||'Shaadi').slice(0,40),bBg:HX(x.bg1,'#ffffff'),bg2:HX(x.bg2,'#e3f0ff'),bBanner:pill,bBannerFg:'#ffffff',bHead:HX(x.title,'#d62828'),bText:HX(x.text,'#0f172a'),bColor:pill,bStyle:'solid',bWidth:Math.min(12,Math.max(0,+x.border||0)),corner:OK(x.corner,CRN,'wave'),bottom:OK(x.bottom,BOT,'bouquet'),frame:OK(x.frame,FR,'rect'),rc:HX(x.rc,'#d32f2f'),tag:String(x.tag||'').slice(0,50),bHeadStyle:'ital',bWater:'',bIcons:''}}
+"Blue Wave|#ffffff|#e3f0ff|#1d4ed8|#d62828|#0f172a|wave|bouquet|rect|#d32f2f||4;Cream Gold Couple|#fff8e7|#ffe8cc|#d84315|#c62828|#3b1d0f|ornate|couple|gold|#d32f2f||4;Pink Floral|#ffffff|#fde1f1|#ad1457|#6a1b9a|#3b0a2a|floral|bouquet|rect|#ec407a|साथ सदा के लिए...|3;Green Leaves|#f6fbee|#e4f4cf|#2e7d32|#1b5e20|#102a12|leaves|bench|round|#d32f2f|एक अच्छा जीवन साथी की तलाश में...|0;Rose Frame|#fff1f4|#ffdbe5|#ad1457|#b71c1c|#3b0a1a|floral|bouquet|rose|#e91e63||3;Sky Rings|#eef7ff|#d3e9ff|#1565c0|#1a237e|#0d1b3e|clouds|rings|rect|#c62828|सच्चे रिश्ते सदा के लिए...|3;Saffron Ornate|#fff6e5|#ffe0b0|#e65100|#bf360c|#3e1d05|ornate|couple|gold|#d32f2f|शुभ विवाह|4;Maroon Royal|#fff5f5|#f6d5d9|#7f1d1d|#7f1d1d|#2d0a0a|ornate|bouquet|gold|#b71c1c||4;Teal Fresh|#f2fffd|#d3f4ee|#00897b|#004d40|#06302b|leaves|rings|round|#ec407a|सदा साथ निभाने वाला साथी|0;Purple Dream|#fbf6ff|#ecdcff|#7b1fa2|#4a148c|#2a0b47|floral|bouquet|rose|#ec407a|साथ सदा के लिए...|3;Navy Gold|#f8faff|#dfe7ff|#1a237e|#1a237e|#0c1240|ornate|couple|gold|#c62828||4;Coral Peach|#fff8f4|#ffddd0|#e64a19|#d84315|#401b0d|wave|bouquet|rect|#e53935|शुभ विवाह|0".split(';').forEach((r,i)=>{const a=r.split('|'),T=mk3({name:'★ Shaadi '+a[0],bg1:a[1],bg2:a[2],pill:a[3],title:a[4],text:a[5],corner:a[6],bottom:a[7],frame:a[8],rc:a[9],tag:a[10],border:a[11]});BT[600+i]=T;BIODATA_TEMPLATES.push({id:600+i,name:T.name,cat:'shaadi',meta:'💍 Hindi modern • pill headings • bada photo • phool / couple art',cls:''})});
+/* ===== AI: "shaadi" bolo to isi style ke naye templates ===== */
+window.genMarriage=async function(n,hint){
+ const j=await arpAI.run(`Design ${n} NEW, clearly different modern Hindi marriage (shaadi) biodata page themes in this style: soft gradient page, big bold Hindi title, coloured pill section headings, large framed photo at top-right, decorative corner art (roses, leaves, gold ornaments or waves), a bouquet / couple silhouette / rings at the bottom-right and a short Hindi tagline. Theme hint: ${hint||'any'}.\nReturn ONLY JSON: {"items":[{"name":"","bg1":"#rrggbb very light","bg2":"#rrggbb light","pill":"#rrggbb","title":"#rrggbb","text":"#rrggbb dark","corner":"wave|floral|leaves|ornate|clouds|none","bottom":"bouquet|couple|bench|rings|none","frame":"rect|gold|round|rose","rc":"#rrggbb rose colour","tag":"short Hindi tagline or empty","border":4}]}`);
+ const ids=[],keep=LS('arpana_ai_tpls2',[]);
+ (Array.isArray(j.items)?j.items:[]).slice(0,n).forEach(x=>{const id=Math.max(199,...BIODATA_TEMPLATES.map(t=>t.id).filter(v=>v>=200&&v<600))+1,T=mk3(x);T.name='✨ '+T.name;BT[id]=T;BIODATA_TEMPLATES.push({id,name:T.name,cat:'ai',meta:'✨ AI • Shaadi modern',cls:''});keep.push({m:'b',id,T});ids.push(id)});
+ if(!ids.length)throw new Error('AI ne template nahi diye, dobara try karo.');
+ try{localStorage.setItem('arpana_ai_tpls2',JSON.stringify(keep))}catch(e){}
+ st.tpl=ids[0];currentCatFilter='trend';arpAI.fill();renderCategoryFilters();updateAll();centerActiveCard();return ids};
+/* ===== designer extras + Hindi auto ===== */
+const dz=A('bio-designer'),ext=document.createElement('div');ext.className='f-group f-full';ext.style.cssText='display:none;grid-template-columns:1fr 1fr;gap:8px';
+const O3={corner:['Corner art',CRN],bottom:['Neeche ki art',BOT],frame:['Photo frame',FR]};
+ext.innerHTML=Object.entries(O3).map(([k,[l,o]])=>`<div class="f-group"><label>${l}</label><select data-b="${k}">${o.map(x=>`<option>${x}</option>`).join('')}</select></div>`).join('')+'<div class="f-group"><label>Gulaab ka rang</label><input type="color" data-b="rc"></div><div class="f-group"><label>Background 2</label><input type="color" data-b="bg2"></div><div class="f-group f-full"><label>Tagline (neeche ke kone me)</label><input data-b="tag" placeholder="साथ सदा के लिए..."></div>';
+dz.querySelector('.card-body').appendChild(ext);
+window.bio3=bio3;
+const _u=updateAll;updateAll=function(){const T=BT[st.tpl];if(appMode==='biodata'&&T&&T.s3&&dflt()){toHindi();renderForms()}_u();ext.style.display=st.bio&&st.bio.s3&&appMode==='biodata'?'grid':'none'};
+const _pc=renderPersonaChips;renderPersonaChips=function(){_pc();if(appMode==='biodata')A('persona-chips-bar').insertAdjacentHTML('beforeend','<button class="persona-btn" data-hi="1">💍 हिंदी शादी बायोडाटा (reference style)</button>')};
+A('persona-chips-bar').addEventListener('click',e=>{if(!e.target.closest('[data-hi]'))return;st=getInitialBiodataState();toHindi();st.tpl=600;st.photoMode='real';renderForms();updateAll();centerActiveCard()});
+const _rc=renderCategoryFilters;renderCategoryFilters=function(){_rc();if(appMode==='biodata')A('category-filter-bar').insertAdjacentHTML('beforeend',`<div class="cat-pill ${currentCatFilter==='shaadi'?'active':''}" data-cat="shaadi">💍 Shaadi Modern (${BIODATA_TEMPLATES.filter(t=>t.cat==='shaadi').length})</div>`)};
+/* ===== AI prompt ideas ===== */
+const PR={'💍 Shaadi biodata (Hindi)':'Shaadi ke liye modern Hindi biodata banao. Sab kuch Hindi me likho (नाम, पिता का नाम, माता का नाम, जन्म तिथि, उम्र, ऊंचाई, शिक्षा, व्यवसाय, गोत्र, पता, मोबाइल, वैवाहिक अपेक्षा, विशेषताएँ). Meri details: Naam: ___, Pita: ___, Mata: ___, Janm tithi: ___, Unchai: ___, Shiksha: ___, Vyavsay: ___, Gotra: ___, Pata: ___, Mobile: ___. Vaivahik apeksha: ___. Shaadi wala modern template chuno.',
+ '👔 Job biodata':'Government/private job ke liye saaf official biodata banao. Naam: ___, Pita: ___, DOB: ___, Category: ___, Shiksha (10th, 12th, Graduation marks ke saath): ___, Address: ___, Mobile: ___. Simple border wala official template chuno.',
+ '🎓 Fresher resume':'Fresher ke liye 1 page ATS resume banao. Naam: ___, Course: ___, College/Year/Marks: ___, Skills: ___, Projects: ___, Internship: ___, Email/Phone: ___. Clean fresher template chuno.',
+ '💼 MNC resume (IT)':'MNC/IT job ke liye professional resume banao. Naam: ___, Role: ___, Experience (company, saal, 2-3 achievements numbers ke saath): ___, Skills: ___, Education: ___. MNC ATS template chuno.',
+ '🏦 Bank/Govt resume':'Bank/Government job ke liye resume banao. Naam: ___, Shiksha: ___, Experience: ___, Skills (MS Office, Tally, Hindi/English typing): ___. Classic template chuno.'};
+A('ai-prompt').closest('.f-group').insertAdjacentHTML('beforebegin','<div class="f-group f-full" style="flex-direction:row;flex-wrap:wrap;gap:4px"><label style="width:100%">💡 Prompt idea (tap karo, ___ bharo)</label>'+Object.keys(PR).map(k=>`<button class="persona-btn" data-pr="${E(k)}">${k}</button>`).join('')+'</div>');
+A('ai-card').addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.pr;if(!k||!PR[k])return;A('ai-prompt').value=PR[k];A('ai-tpl').value='auto';A('ai-prompt').focus()});
+renderPersonaChips();renderCategoryFilters();updateAll();
 })();
 </script>
 </body>
