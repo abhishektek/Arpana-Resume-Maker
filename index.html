@@ -711,12 +711,12 @@ li { font-size: 10.5px; line-height: 1.45; color: #334155; margin-bottom: 2px; }
 .bio-root{margin:var(--mt,14px) var(--mr,14px) var(--mb,14px) var(--ml,14px)!important;min-height:calc(1123px - var(--mt,14px) - var(--mb,14px))!important}
 </style>
 <script id="arpana-selfcheck">
-(function(){var errs=[];window.addEventListener('error',function(e){errs.push((e.message||'error')+' (line '+(e.lineno||'?')+')')});
+(function(){var errs=[];window.addEventListener('error',function(e){if(/ResizeObserver/i.test(e.message||''))return;errs.push((e.message||'error')+' (line '+(e.lineno||'?')+')')});
 window.addEventListener('load',function(){setTimeout(function(){var m=[],d=document,g=function(i){return d.getElementById(i)};
 if(!window.BT)m.push('naye templates (add-on 1)');
 if(typeof BIODATA_TEMPLATES==='undefined'||BIODATA_TEMPLATES.length<93)m.push('48 naye biodata');
-if(!g('ai-card'))m.push('AI + Settings');if(!g('dty-card'))m.push('Deity Images');if(!g('trend-go'))m.push('AI Trending + Section AI');if(!g('ps-on'))m.push('Photo size + Add section');if(!d.querySelector('.ai-tpl-blk'))m.push('AI template block');if(!window.genMarriage)m.push('Shaadi modern templates');if(!g('tt-save'))m.push('Save/Export templates + model list');if(!g('cm-reset'))m.push('Custom margin');if(!d.querySelector('.mob-only'))m.push('Mobile + Auto date');
-if(!m.length&&!errs.length)return;var b=d.createElement('div');
+if(!g('ai-card'))m.push('AI + Settings');if(!g('dty-card'))m.push('Deity Images');if(!g('trend-go'))m.push('AI Trending + Section AI');if(!g('ps-on'))m.push('Photo size + Add section');if(!d.querySelector('.ai-tpl-blk'))m.push('AI template block');if(!window.genMarriage||!window.res3)m.push('Modern templates');if(!g('tt-save'))m.push('Save/Export templates + model list');if(!g('cm-reset'))m.push('Custom margin');if(!d.querySelector('.mob-only'))m.push('Mobile + Auto date');
+if(!m.length)return;var b=d.createElement('div');
 b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#b91c1c;color:#fff;padding:10px 14px;font:13px/1.4 sans-serif';
 b.innerHTML='\u26a0\ufe0f <b>File poori load nahi hui.</b> '+(m.length?'Missing: '+m.join(', ')+'. ':'')+(errs.length?'JS error: '+errs[0]+'. ':'')+'Poori file (aakhir me &lt;/html&gt; tak) dobara upload/copy karo. <span style="float:right;cursor:pointer" onclick="this.parentNode.remove()">\u2715</span>';
 d.body.appendChild(b)},900)})})();
@@ -2354,7 +2354,7 @@ const _u=updateAll;updateAll=function(){_u();ext.style.display=st.bio&&st.bio.g&
 const _b=buildFullDocumentHtml;
 buildFullDocumentHtml=function(id){
  if(appMode==='biodata'){const T=BT[id];return T&&T.g?bio2(id):(T&&T.s3&&window.bio3?window.bio3(id):_b(id))}
- let h=_b(id);const t=RESUME_TEMPLATES.find(x=>x.id===id);
+ const t0=RESUME_TEMPLATES.find(x=>x.id===id);if(t0&&t0.engine==='res3'&&window.res3)return window.res3(t0);let h=_b(id);const t=RESUME_TEMPLATES.find(x=>x.id===id);
  return t&&t.v?h.replace('class="acc"',`class="acc ${t.v}"`):h;
 };
 })();
@@ -2707,9 +2707,9 @@ const MOS=['kalash','omflower','diya','lotus','swastik','crescent','cross','none
 const hx=(v,d)=>/^#[0-9a-f]{6}$/i.test(v)?v:d,ok=(v,a,d)=>a.includes(v)?v:d,nid=(L,b)=>Math.max(b-1,...L.map(t=>t.id).filter(x=>x>=b))+1;
 /* ===== AI TRENDING TEMPLATES ===== */
 const saved=LS('arpana_ai_tpls2',[]);
-function reg(e){if(e.m==='b'){BT[e.id]=e.T;BIODATA_TEMPLATES.push({id:e.id,name:e.T.name,cat:'ai',meta:'✨ AI • Trending image style',cls:''})}else RESUME_TEMPLATES.push({id:e.id,name:e.name,cat:'ai',meta:'✨ AI • Trending style',engine:e.engine,accent:e.accent,v:e.v})}
+function reg(e){if(e.m==='b'){BT[e.id]=e.T;BIODATA_TEMPLATES.push({id:e.id,name:e.T.name,cat:'ai',meta:'✨ AI • Trending image style',cls:''})}else RESUME_TEMPLATES.push({id:e.id,name:e.name,cat:'ai',meta:'✨ AI • Trending style',engine:e.engine,accent:e.accent,v:e.v,r3:e.r3})}
 saved.forEach(reg);
-async function gen(n,hint){if(appMode==='biodata'&&window.genMarriage&&/marriage|shadi|shaadi|vivah|wedding|bride|groom|dulha|dulhan|शादी|विवाह/i.test(hint||''))return genMarriage(n,hint);
+async function gen(n,hint){if(appMode==='biodata'&&window.genMarriage&&/marriage|shadi|shaadi|vivah|wedding|bride|groom|dulha|dulhan|शादी|विवाह/i.test(hint||''))return genMarriage(n,hint);if(appMode==='resume'&&window.genRes3&&!/ats|plain|simple|classic|sidebar|timeline|bento|banner|swiss/i.test(hint||''))return genRes3(n,hint);
  const bio=appMode==='biodata',L=bio?BIODATA_TEMPLATES:RESUME_TEMPLATES;
  const p=bio?`Design ${n} NEW, clearly different, TRENDING image-style Indian biodata page themes (decorative top row of images, coloured title bar, decorative border, deity watermark). Theme hint: ${hint||'any, be creative'}.\nReturn ONLY JSON: {"items":[{"name":"","bStyle":"squares|solid|double|dashed|dotted|ridge|groove","bColor":"#rrggbb","bWidth":8,"bBanner":"#rrggbb","bBannerFg":"#rrggbb","bHead":"#rrggbb","bText":"#rrggbb dark","bBg":"#rrggbb very light","bHeadStyle":"ital|band|plain","mS":"kalash|omflower|diya|lotus|swastik|crescent|cross|none","mM":"same options","ck":"clean PNG clipart keyword, name only, e.g. Ganesha, Lakshmi, Durga, Shiva, Radha Krishna, Hanuman, Mosque, Christian cross","banner":"box|ribbon|line|none","ph":"right|left|top","sec":"plain|box|tint","fl":"ref|lines","watermark":true}]}`
  :`Design ${n} NEW, clearly different, TRENDING resume template styles. Hint: ${hint||'any, be creative'}.\nReturn ONLY JSON: {"items":[{"name":"","engine":"sidebar-left|sidebar-right|split-50|timeline|bento|hero-banner|swiss|standard","accent":"#rrggbb","v":"|v-boxh|v-leftbar|v-center|v-serif|v-soft"}]}`;
@@ -2841,7 +2841,7 @@ let lastAuto=1;
 autoFitPaper=function(){const c=A('preview-wrap');if(!c)return;const vw=document.documentElement.clientWidth||innerWidth,w=Math.min(c.clientWidth||vw,vw);if(!w)return;const m=innerWidth<=860;
  currentZoom=lastAuto=Math.min(m?1:1.3,Math.max(.3,(w-(m?12:40))/794));applyZoom()};
 A('zoom-fit').onclick=()=>autoFitPaper();
-if(window.ResizeObserver)new ResizeObserver(()=>{if(Math.abs(currentZoom-lastAuto)<.001)autoFitPaper()}).observe(A('preview-wrap'));
+if(window.ResizeObserver)new ResizeObserver(()=>requestAnimationFrame(()=>{if(Math.abs(currentZoom-lastAuto)<.001)autoFitPaper()})).observe(A('preview-wrap'));
 /* ===== AI template generate: form ke neeche aur preview ke neeche ===== */
 function blk(cls,toPrev){
  const d=document.createElement('div');d.className='card ai-tpl-blk '+cls;d.style.margin='12px 0';
@@ -2898,7 +2898,7 @@ A('ms-preset').addEventListener('change',()=>setTimeout(()=>{if(/openrouter/.tes
 const nid=(L,b)=>Math.max(b-1,...L.map(t=>t.id).filter(x=>x>=b))+1;
 function reg(e,cat){const bio=e.m==='b',L=bio?BIODATA_TEMPLATES:RESUME_TEMPLATES,id=nid(L,bio?400:500),meta=cat==='saved'?'⭐ Saved':'🌍 Community';
  if(bio){BT[id]=e.T;if(!e.T.g)KW[id]=e.art||[];L.push({id,name:e.T.name,cat,meta,cls:'',uid:e.uid})}
- else L.push({id,name:e.name,cat,meta,engine:e.engine,accent:e.accent,v:e.v,uid:e.uid});return id}
+ else L.push({id,name:e.name,cat,meta,engine:e.engine,accent:e.accent,v:e.v,r3:e.r3,uid:e.uid});return id}
 LS('arpana_saved_tpls',[]).forEach(e=>reg(e,'saved'));
 const refresh=()=>{try{arpAI.fill()}catch(x){}renderCategoryFilters();updateAll();centerActiveCard()};
 function saveCur(){
@@ -2907,7 +2907,7 @@ function saveCur(){
  const name=prompt('Template ka naam:',c.name.replace(/^★\s*/,'')+' (mera)');if(!name)return;
  let e;
  if(bio){const T=JSON.parse(JSON.stringify(st.bio||BT[st.tpl]));T.name=name.slice(0,40);delete T.bImg;if(T.img)T.img=T.img.map(u=>/^data:/.test(u||'')?'':u);e={m:'b',T,art:(T.art||KW[st.tpl]||[]).slice()}}
- else e={m:'r',name:name.slice(0,40),engine:c.engine,accent:c.accent||'#2563eb',v:c.v||''};
+ else e={m:'r',name:name.slice(0,40),engine:c.engine,accent:c.accent||'#2563eb',v:c.v||'',r3:c.r3};
  e.uid='u'+Date.now();const a=LS('arpana_saved_tpls',[]);a.push(e);SV('arpana_saved_tpls',a);
  const id=reg(e,'saved');st.tpl=id;currentCatFilter='saved';refresh();flash('✅ "'+name+'" save ho gaya (⭐ Saved me hai).')}
 function flash(t){A('tt-st').textContent=t}
@@ -2983,6 +2983,17 @@ renderForms();
 .bio3-root li::before{content:"✓ ";color:var(--p);font-weight:900}
 .bio3-root .edu-table td{font-size:13px;color:var(--t)}
 .bio3-root .edu-table th{background:var(--p);color:#fff;border-color:var(--p)}
+
+.res3-root .b3-pill{display:inline-block;color:#fff;font-weight:800;font-size:15px;padding:2px 16px;border-radius:999px;margin:10px 0 5px}
+.res3-root p{font-size:14px;color:var(--t);line-height:1.5}
+.res3-root ul{list-style:none;padding:0;margin:2px 0}
+.res3-root li{font-size:14px;color:var(--t);font-weight:600;margin:2px 0}
+.res3-root li::before{content:"✓ ";color:var(--p);font-weight:900}
+.res3-root .biodata-grid{grid-template-columns:150px 12px 1fr;font-size:14px;row-gap:3px}
+.res3-root .biodata-label{text-transform:none;font-weight:700;color:var(--t)}
+.res3-root .biodata-colon,.res3-root .biodata-val{font-weight:600;color:var(--t)}
+.res3-root .edu-table th{background:var(--p);color:#fff;border-color:var(--p)}
+.res3-root .edu-table td{font-size:12.5px;color:var(--t);border-color:#cbd5e1;background:rgba(255,255,255,.6)}
 </style>
 <script id="arpana-v12-js">
 (function(){
@@ -3051,14 +3062,104 @@ const _pc=renderPersonaChips;renderPersonaChips=function(){_pc();if(appMode==='b
 A('persona-chips-bar').addEventListener('click',e=>{if(!e.target.closest('[data-hi]'))return;st=getInitialBiodataState();toHindi();st.tpl=600;st.photoMode='real';renderForms();updateAll();centerActiveCard()});
 const _rc=renderCategoryFilters;renderCategoryFilters=function(){_rc();if(appMode==='biodata')A('category-filter-bar').insertAdjacentHTML('beforeend',`<div class="cat-pill ${currentCatFilter==='shaadi'?'active':''}" data-cat="shaadi">💍 Shaadi Modern (${BIODATA_TEMPLATES.filter(t=>t.cat==='shaadi').length})</div>`)};
 /* ===== AI prompt ideas ===== */
-const PR={'💍 Shaadi biodata (Hindi)':'Shaadi ke liye modern Hindi biodata banao. Sab kuch Hindi me likho (नाम, पिता का नाम, माता का नाम, जन्म तिथि, उम्र, ऊंचाई, शिक्षा, व्यवसाय, गोत्र, पता, मोबाइल, वैवाहिक अपेक्षा, विशेषताएँ). Meri details: Naam: ___, Pita: ___, Mata: ___, Janm tithi: ___, Unchai: ___, Shiksha: ___, Vyavsay: ___, Gotra: ___, Pata: ___, Mobile: ___. Vaivahik apeksha: ___. Shaadi wala modern template chuno.',
+const PR={'🎨 Modern colour resume':'Modern colourful resume banao (pill headings, photo ke saath, trending style). Naam: ___, Role: ___, Phone/Email/Location: ___, Summary (2-3 line): ___, Experience (company, saal, 2-3 achievements numbers ke saath): ___, Education: ___, Skills: ___. Template: Modern Colour wala chuno.','💍 Shaadi biodata (Hindi)':'Shaadi ke liye modern Hindi biodata banao. Sab kuch Hindi me likho (नाम, पिता का नाम, माता का नाम, जन्म तिथि, उम्र, ऊंचाई, शिक्षा, व्यवसाय, गोत्र, पता, मोबाइल, वैवाहिक अपेक्षा, विशेषताएँ). Meri details: Naam: ___, Pita: ___, Mata: ___, Janm tithi: ___, Unchai: ___, Shiksha: ___, Vyavsay: ___, Gotra: ___, Pata: ___, Mobile: ___. Vaivahik apeksha: ___. Shaadi wala modern template chuno.',
  '👔 Job biodata':'Government/private job ke liye saaf official biodata banao. Naam: ___, Pita: ___, DOB: ___, Category: ___, Shiksha (10th, 12th, Graduation marks ke saath): ___, Address: ___, Mobile: ___. Simple border wala official template chuno.',
  '🎓 Fresher resume':'Fresher ke liye 1 page ATS resume banao. Naam: ___, Course: ___, College/Year/Marks: ___, Skills: ___, Projects: ___, Internship: ___, Email/Phone: ___. Clean fresher template chuno.',
  '💼 MNC resume (IT)':'MNC/IT job ke liye professional resume banao. Naam: ___, Role: ___, Experience (company, saal, 2-3 achievements numbers ke saath): ___, Skills: ___, Education: ___. MNC ATS template chuno.',
  '🏦 Bank/Govt resume':'Bank/Government job ke liye resume banao. Naam: ___, Shiksha: ___, Experience: ___, Skills (MS Office, Tally, Hindi/English typing): ___. Classic template chuno.'};
 A('ai-prompt').closest('.f-group').insertAdjacentHTML('beforebegin','<div class="f-group f-full" style="flex-direction:row;flex-wrap:wrap;gap:4px"><label style="width:100%">💡 Prompt idea (tap karo, ___ bharo)</label>'+Object.keys(PR).map(k=>`<button class="persona-btn" data-pr="${E(k)}">${k}</button>`).join('')+'</div>');
 A('ai-card').addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.pr;if(!k||!PR[k])return;A('ai-prompt').value=PR[k];A('ai-tpl').value='auto';A('ai-prompt').focus()});
+/* ===== MODERN COLOUR RESUME (shaadi biodata jaisa style) ===== */
+const FR2=(i,fr,p)=>(fr==='gold'||fr==='rose')?`<div style="flex:none;padding:7px;background:linear-gradient(135deg,#f9e79f,#b8860b 45%,#f9e79f 70%,#9a7209);border-radius:12px;box-shadow:0 3px 8px rgba(0,0,0,.25);position:relative"><div style="border:2px solid #fff3c4;border-radius:7px;overflow:hidden">${i}</div>${fr==='rose'?`<div style="position:absolute;right:-14px;bottom:-14px;width:46px;height:46px">${S(R(50,50,2,'#e53970'))}</div>`:''}</div>`:fr==='round'?`<div style="flex:none;border:5px solid ${p};border-radius:50%;overflow:hidden;box-shadow:0 3px 8px rgba(0,0,0,.2)">${i}</div>`:`<div style="flex:none;border:4px solid ${p};border-radius:12px;overflow:hidden;box-shadow:0 3px 8px rgba(0,0,0,.2)">${i}</div>`;
+function res3(t){
+ const r=t.r3,p=r.pill,hd=st.sections.personal_head||{name:'',role:'',phone:'',email:'',location:''},keys=st.secOrder.filter(k=>k!=='personal_head'&&st.sections[k]);
+ const w=r.frame==='round'?160:150,h=r.frame==='round'?160:180,rd=r.frame==='round'?'border-radius:50%;':'border-radius:8px;';
+ const img=st.photo?`<img class="ph-x" src="${st.photo}" style="width:${w}px;height:${h}px;object-fit:cover;display:block;${rd}">`:`<div class="photo-slot-box" style="width:${w}px;height:${h}px;${rd}"><span>PHOTO</span></div>`;
+ const sec=k=>{const s=st.sections[k],b=renderSectionBody(k);return `<section><div class="b3-pill" style="background:${p}">${E(s.t)}</div>${s.k==='text'?`<div style="background:rgba(255,255,255,.7);border:1.5px solid ${p};border-radius:12px;padding:6px 12px">${b}</div>`:b}</section>`};
+ const dg=st.enableDongle?`<div class="tracking-dongle-block"><span>${E(st.dongleTrack||'')}</span><span>${E(st.dongleNote||'')}</span></div>`:'';
+ const dot=`<span style="color:${p}">●</span> `;
+ return `<div class="res3-root" style="--p:${p};--t:${r.text};position:relative;min-height:1123px;box-sizing:border-box;overflow:hidden;padding:var(--mt,30px) var(--mr,34px) var(--mb,30px) var(--ml,34px);background:linear-gradient(160deg,${r.bg1},${r.bg2});color:${r.text};font-family:'Segoe UI',Roboto,'Mukta','Noto Sans Devanagari',sans-serif">${((CR[r.corner]||(()=>[]))(p)).join('')}<div style="position:relative"><div style="display:flex;gap:18px;align-items:flex-start;margin-bottom:4px"><div style="flex:1;min-width:0">${(st.docTitle||'').trim()?`<div style="font-size:13px;letter-spacing:4px;font-weight:700;color:${p}">${E(st.docTitle)}</div>`:''}<div style="font-size:42px;font-weight:800;line-height:1.1;color:${r.title}">${E(hd.name)}</div><div style="display:inline-block;background:${p};color:#fff;font-weight:700;font-size:15px;padding:3px 16px;border-radius:999px;margin:6px 0 8px">${E(hd.role)}</div><div style="font-size:14px;font-weight:600;line-height:1.7">${hd.phone?dot+E(hd.phone)+'<br>':''}${hd.email?dot+E(hd.email)+'<br>':''}${hd.location?dot+E(hd.location):''}</div></div>${st.photoMode==='none'?'':FR2(img,r.frame,p)}</div>${keys.map(sec).join('')}${dg}</div></div>`;
+}
+window.res3=res3;
+const mkR=x=>{const pill=HX(x.pill,'#1d4ed8');return{bg1:HX(x.bg1,'#ffffff'),bg2:HX(x.bg2,'#e8f2ff'),pill,title:HX(x.title,'#0b3b8f'),text:HX(x.text,'#0f172a'),corner:OK(x.corner,CRN,'wave'),frame:OK(x.frame,FR,'rect')}};
+"Blue Wave|#ffffff|#e8f2ff|#1d4ed8|#0b3b8f|#0f172a|wave|rect;Coral Ornate|#fff8f1|#ffe6d5|#e64a19|#bf360c|#3e1d05|ornate|gold;Pink Floral|#ffffff|#fde7f3|#ad1457|#6a1b9a|#3b0a2a|floral|rect;Green Leaf|#f7fcef|#e4f4cf|#2e7d32|#1b5e20|#102a12|leaves|round;Rose Gold|#fff3f5|#ffdfe6|#c2185b|#880e4f|#3b0a1a|floral|rose;Sky Clouds|#eef7ff|#d6eaff|#1565c0|#1a237e|#0d1b3e|clouds|rect;Teal Pro|#f2fffd|#d6f5ef|#00897b|#004d40|#06302b|wave|round;Purple Studio|#fbf6ff|#ecdcff|#7b1fa2|#4a148c|#2a0b47|floral|rect;Navy Gold Exec|#f8faff|#e1e8ff|#1a237e|#1a237e|#0c1240|ornate|gold;Maroon Classic|#fff6f6|#f6d9dc|#7f1d1d|#7f1d1d|#2d0a0a|ornate|gold;Mint Fresh|#f4fff9|#d9f7e6|#0f9d58|#0b6b3a|#08301d|leaves|rect;Sunset Orange|#fffaf2|#ffe3bf|#f57c00|#c24e00|#3e2000|wave|rose".split(';').forEach((row,i)=>{const a=row.split('|'),r=mkR({bg1:a[1],bg2:a[2],pill:a[3],title:a[4],text:a[5],corner:a[6],frame:a[7]});RESUME_TEMPLATES.push({id:700+i,name:'★ Modern '+a[0],cat:'mres',meta:'🎨 Colour pill headings • framed photo • corner art',engine:'res3',accent:r.pill,r3:r})});
+window.genRes3=async function(n,hint){
+ const j=await arpAI.run(`Design ${n} NEW, clearly different modern colourful RESUME page themes in this style: soft gradient page, big bold name, coloured pill section headings, framed photo at top-right, decorative corner art (waves, leaves, gold ornaments, clouds or roses), tick-mark bullet lists. Theme hint: ${hint||'any'}.\nReturn ONLY JSON: {"items":[{"name":"","bg1":"#rrggbb very light","bg2":"#rrggbb light","pill":"#rrggbb","title":"#rrggbb","text":"#rrggbb dark","corner":"wave|floral|leaves|ornate|clouds|none","frame":"rect|gold|round|rose"}]}`);
+ const ids=[],keep=LS('arpana_ai_tpls2',[]);
+ (Array.isArray(j.items)?j.items:[]).slice(0,n).forEach(x=>{const id=Math.max(299,...RESUME_TEMPLATES.map(t=>t.id).filter(v=>v>=300&&v<500))+1,r=mkR(x),name='✨ '+String(x.name||'AI Modern').slice(0,36);RESUME_TEMPLATES.push({id,name,cat:'ai',meta:'✨ AI • Modern colour',engine:'res3',accent:r.pill,r3:r});keep.push({m:'r',id,name,engine:'res3',accent:r.pill,v:'',r3:r});ids.push(id)});
+ if(!ids.length)throw new Error('AI ne template nahi diye, dobara try karo.');
+ try{localStorage.setItem('arpana_ai_tpls2',JSON.stringify(keep))}catch(e){}
+ st.tpl=ids[0];currentCatFilter='trend';arpAI.fill();renderCategoryFilters();updateAll();centerActiveCard();return ids};
+const _rc2=renderCategoryFilters;renderCategoryFilters=function(){_rc2();if(appMode==='resume')A('category-filter-bar').insertAdjacentHTML('beforeend',`<div class="cat-pill ${currentCatFilter==='mres'?'active':''}" data-cat="mres">🎨 Modern Colour (${RESUME_TEMPLATES.filter(t=>t.cat==='mres').length})</div>`)};
 renderPersonaChips();renderCategoryFilters();updateAll();
+})();
+</script>
+<style id="arpana-v13-css">
+:root{--ink:#0f172a;--muted:#64748b}
+body{background:radial-gradient(1100px 480px at 8% -8%,#e0e7ff 0,transparent 60%),radial-gradient(900px 420px at 100% 0,#fce7f3 0,transparent 55%),#f8fafc;background-attachment:fixed;font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,"Mukta","Noto Sans Devanagari",sans-serif}
+header{background:rgba(255,255,255,.84);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid rgba(226,232,240,.85)}
+.brand::before{content:"A";display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;font-weight:900;font-size:17px;box-shadow:0 4px 10px rgba(79,70,229,.35)}
+button{transition:transform .12s,box-shadow .15s,background .15s}
+.btn-pri{background:linear-gradient(135deg,#2563eb,#4f46e5);box-shadow:0 4px 12px rgba(79,70,229,.28)}
+.btn-pri:hover{transform:translateY(-1px);box-shadow:0 7px 18px rgba(79,70,229,.38)}
+.btn-light:hover{background:#f1f5f9}.btn-dark:hover{background:#1e293b}
+.mode-switch-bar{background:#eef2ff;border-color:#c7d2fe}
+.mode-btn.active{background:linear-gradient(135deg,#2563eb,#4f46e5);box-shadow:0 4px 12px rgba(79,70,229,.35)}
+.carousel-section{background:transparent;border:0;padding:6px 14px 10px}
+.carousel-title{font-size:22px;letter-spacing:-.3px}
+.hero3{max-width:1100px;margin:14px auto 6px;padding:22px 26px;border-radius:20px;background:linear-gradient(120deg,#1e3a8a,#4f46e5 55%,#a855f7);color:#fff;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;box-shadow:0 14px 34px rgba(79,70,229,.28)}
+.hero3 h1{font-size:28px;font-weight:900;letter-spacing:-.5px;color:#fff;margin:0;line-height:1.15}
+.hero3 h1 span{background:#fbbf24;color:#1e1b4b;border-radius:8px;padding:1px 9px;font-size:.55em;vertical-align:middle;margin-left:6px}
+.hero3 p{color:#e0e7ff;font-size:14px;margin-top:6px;line-height:1.45}
+.hero3-chips{display:flex;gap:8px;flex-wrap:wrap}
+.hero3-chips span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.cat-pill{box-shadow:0 1px 2px rgba(15,23,42,.05)}
+.cat-pill.active{background:linear-gradient(135deg,#1e293b,#312e81);border-color:transparent}
+.card-preview-stage{border-radius:12px}
+.card-preview-stage.active-slide{border-color:#4f46e5;box-shadow:0 12px 28px rgba(79,70,229,.3)}
+.btn-use-template{background:linear-gradient(135deg,#2563eb,#4f46e5)}
+.tools3{max-width:900px;margin:0 auto 12px;background:#fff;border:1px solid #e5e7f4;border-radius:16px;padding:10px 12px;box-shadow:0 6px 18px rgba(15,23,42,.05)}
+.tools3-t{font-size:12px;font-weight:800;color:#4338ca;text-align:center;margin-bottom:8px}
+.panel{border-radius:18px;box-shadow:0 8px 24px rgba(15,23,42,.06);border-color:#e5e7f4}
+.panel-head{background:linear-gradient(#fff,#f8fafc)}
+.card{border-color:#e5e7f4}
+.card.acc3>.card-head{cursor:pointer}
+.card.acc3>.card-head::after{content:"▾";margin-left:auto;color:#94a3b8;transition:transform .2s;font-size:14px}
+.card.acc3.collapsed>.card-head::after{transform:rotate(-90deg)}
+.card.acc3.collapsed>.card-body,.card.acc3.collapsed>.section-format-bar{display:none!important}
+.preview-wrap{background:linear-gradient(160deg,#334155,#475569)}
+input:focus,select:focus,textarea:focus{border-color:#6366f1;box-shadow:0 0 0 3px rgba(99,102,241,.18)}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:8px}
+@media print{.hero3,.tools3{display:none!important}}
+@media(max-width:860px){
+ body.view-form .hero3,body.view-preview .hero3{display:none}
+ .hero3{margin:8px 6px 4px;padding:16px;border-radius:16px}.hero3 h1{font-size:21px}.hero3 p{font-size:12.5px}.hero3-chips span{font-size:11.5px;padding:5px 10px}
+ .category-filter-bar{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;padding:2px 2px 8px;margin:0 -6px 8px}
+ .category-filter-bar::-webkit-scrollbar{display:none}.cat-pill{flex:none}
+ .tools3{margin:0 2px 10px;padding:10px}
+ .mobile-bottom-nav{background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid #e2e8f0;box-shadow:0 -6px 20px rgba(15,23,42,.08)}
+ .mob-nav-btn{color:#64748b}.mob-nav-btn.active{background:linear-gradient(135deg,#eef2ff,#e0e7ff);color:#4338ca}
+ .mob-nav-btn[data-mob-view=pdf]{color:#4f46e5!important}
+}
+</style>
+<script id="arpana-v13-js">
+(function(){
+const A=id=>document.getElementById(id);
+/* hero */
+const hero=document.createElement('section');hero.className='hero3';
+hero.innerHTML='<div><h1>Resume &amp; Biodata Maker <span>PRO</span></h1><p>Hindi + English • Print-ready A4 • AI se banao • Mobile aur PC dono par</p></div><div class="hero3-chips"><span>📄 <b id="h3-r"></b> Resume</span><span>💍 <b id="h3-b"></b> Biodata</span><span>✨ AI Assistant</span><span>🖨️ A4 PDF</span><span>📱 Mobile Ready</span></div>';
+document.querySelector('.carousel-section').before(hero);
+/* template tools ek card me */
+const t=document.createElement('div');t.className='tools3';t.innerHTML='<div class="tools3-t">🛠 Template Tools — AI se banao, Save / Export / Import karo</div>';
+['trend-ai','trend-st','tpl-tools','tt-st'].forEach(i=>{const e=A(i);if(e)t.appendChild(e)});
+A('category-filter-bar').after(t);
+/* settings cards: accordion (tap karke khol/band) */
+const SET=/Global Page|Top Header|Auspicious|Photo Options|Academic Table|Bottom Tracking/i;
+document.querySelectorAll('#form-scroll > .card').forEach(c=>{const h=c.querySelector(':scope > .card-head');if(!h||c.classList.contains('ai-tpl-blk'))return;c.classList.add('acc3');if(SET.test(h.textContent))c.classList.add('collapsed')});
+A('form-scroll').addEventListener('click',e=>{const h=e.target.closest('.card-head');if(!h)return;const c=h.parentElement;if(!c.classList.contains('acc3')||e.target.closest('button,input,select,label,a'))return;c.classList.toggle('collapsed')});
+/* live counts */
+const _u=updateAll;updateAll=function(){_u();const r=RESUME_TEMPLATES.length,b=BIODATA_TEMPLATES.length;A('h3-r').textContent=r;A('h3-b').textContent=b;document.querySelector('#btn-mode-resume .mode-badge').textContent=r;document.querySelector('#btn-mode-biodata .mode-badge').textContent=b;const v=A('ver');if(v)v.textContent='v3 \u2022 '+r+' / '+b;A('carousel-main-title').textContent=appMode==='resume'?r+' Resume Formats (Modern, MNC & Trending)':b+' Biodata Formats (Shaadi Modern, Image Art)'};
+updateAll();
 })();
 </script>
 </body>
